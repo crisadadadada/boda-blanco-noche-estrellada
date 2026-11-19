@@ -1,0 +1,731 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: white;
+    font-family: 'Georgia', serif;
+    color: #333;
+    line-height: 1.6;
+}
+
+.hero {
+    position: relative;
+    min-height: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+
+.hero-border {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: -13.9%;
+}
+
+.hero-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 2rem 2rem 12rem;
+}
+
+@font-face {
+    font-family: 'Le Jour Script';
+    src: url('assets/fonts/le_jour_script/Le%20Jour%20Script%20Personal%20Use%20Only.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Astoria';
+    src: url('assets/fonts/astoria_2/Astoria.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+.hero-title {
+    font-family: 'Georgia', serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #1e2a5a;
+    margin-bottom: 1.2rem;
+}
+
+.names {
+    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-weight: normal;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    color: #111;
+}
+
+.name-line {
+    display: block;
+    line-height: 1;
+}
+
+.name-ana {
+    font-size: 7rem;
+}
+
+.name-ana .amp {
+    font-size: 0.45em;
+}
+
+.name-antonio {
+    font-size: 7rem;
+    margin-left: 8rem;
+    margin-top: -0.15em;
+}
+
+.hero .date {
+    font-family: 'Georgia', serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: #1e2a5a;
+    margin-bottom: 0.5rem;
+}
+
+.hero .location {
+    font-size: 1.2rem;
+    color: #888;
+}
+
+.quote-section {
+    width: 100%;
+}
+
+.quote-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 12rem;
+}
+
+@font-face {
+    font-family: 'Brithney';
+    src: url('assets/fonts/brithney/Brithney.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+.family {
+    padding: 3rem 0;
+    text-align: center;
+}
+
+.separator {
+    display: block;
+    width: 75%;
+    height: auto;
+    margin: 0 auto 2.5rem;
+}
+
+.callout {
+    max-width: 620px;
+    margin: 0 auto 3.5rem;
+    padding: 0 2rem;
+    font-size: 1.25rem;
+    color: #444;
+    line-height: 1.8;
+}
+
+.parents {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4rem;
+}
+
+.parent-group h3 {
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #1e2a5a;
+    margin-bottom: 1rem;
+}
+
+.parent-names {
+    font-family: 'Brithney', 'Georgia', serif;
+    font-size: 4rem;
+    color: #111;
+}
+
+.date-section {
+    width: 85%;
+    margin: 0 auto;
+    min-height: 80vh;
+    background: url('assets/img/StarryNight.jpg') center / cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+}
+
+.date-card {
+    background: white;
+    padding: 5rem 3rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.4rem;
+    max-width: 330px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+}
+
+.date-moon {
+    width: 150px;
+    height: auto;
+}
+
+.date-kicker {
+    font-family: 'Astoria', 'Georgia', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    line-height: 1.15;
+    color: #1e2a5a;
+}
+
+.date-value {
+    font-family: 'Astoria', 'Georgia', serif;
+    font-size: 6.8rem;
+    letter-spacing: 0.15em;
+    color: #111;
+}
+
+.separator-full {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.countdown {
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.countdown-title {
+    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-weight: normal;
+    font-size: 5rem;
+    color: #1e2a5a;
+    margin-bottom: 2.5rem;
+}
+
+.countdown-grid {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+}
+
+.count-unit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 72px;
+}
+
+.count-num {
+    font-family: 'Georgia', serif;
+    font-size: 2.8rem;
+    color: #111;
+}
+
+.count-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #1e2a5a;
+}
+
+.details {
+    padding: 4rem 2rem 0;
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.details h2 {
+    font-size: 1.8rem;
+    font-weight: 300;
+    margin-bottom: 0.3rem;
+    color: #2c3e50;
+    letter-spacing: 0.1em;
+}
+
+.location-wrap {
+    position: relative;
+    max-width: 560px;
+    margin: 2rem auto 0;
+}
+
+.location-bg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.location-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    text-align: center;
+    padding: 2rem;
+}
+
+.location-title {
+    font-family: 'Astoria', 'Georgia', serif;
+    font-size: 2.6rem;
+    color: #1e2a5a;
+}
+
+.reception-title {
+    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-weight: normal;
+    font-size: 5rem;
+    text-align: center;
+    color: #1e2a5a;
+    margin-top: 0;
+}
+
+.location-wrap + .location-wrap {
+    margin-top: 0;
+}
+
+.overlay-sep {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    z-index: 1;
+}
+
+.overlap-sep .location-content {
+    z-index: 2;
+    padding-top: calc(100% * 383 / 651 + 2rem);
+}
+
+.location-time {
+    font-size: 2.5rem;
+    letter-spacing: 0.2em;
+    color: #111;
+}
+
+.location-address {
+    font-size: 1rem;
+    color: #666;
+}
+
+.map-modal {
+    border: none;
+    background: white;
+    padding: 0.65rem;
+    border-radius: 14px;
+    width: min(92vw, 660px);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.map-modal::backdrop {
+    background: rgba(10, 15, 40, 0.65);
+}
+
+.map-modal iframe {
+    display: block;
+    width: 100%;
+    height: min(60vh, 480px);
+    border: none;
+    border-radius: 8px;
+}
+
+.gifts {
+    position: relative;
+}
+
+.gift-bg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.gift-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-weight: normal;
+    font-size: clamp(5rem, 7vw, 6rem);
+    color: #1e2a5a;
+}
+
+.gifts-detail {
+    padding: 3rem 2rem 0;
+    text-align: center;
+}
+
+.gifts-message {
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    font-size: 1.05rem;
+    color: #444;
+    line-height: 1.7;
+}
+
+.gifts-options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+}
+
+.gift-icon {
+    color: #1e2a5a;
+    transition: transform 0.2s;
+}
+
+.gift-icon:hover {
+    transform: scale(1.12);
+}
+
+.gift-icon svg {
+    display: block;
+    width: 60px;
+    height: 60px;
+}
+
+.gifts-or {
+    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-size: 1.8rem;
+    color: #1e2a5a;
+}
+
+.dresscode {
+    position: relative;
+}
+
+.dc-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.dc-img:nth-of-type(2) {
+    margin-top: -32%;
+}
+
+.dc-text {
+    position: absolute;
+    top: 62%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    white-space: nowrap;
+    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-weight: normal;
+    font-size: clamp(3.5rem, 6vw, 5rem);
+    color: #1e2a5a;
+}
+
+    .dc-word {
+        position: relative;
+        top: -0.08em;
+    }
+
+.dresscode-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 3rem 2rem 4rem;
+    text-align: center;
+    background: url('assets/img/fondo_formal-01.png') center / cover no-repeat;
+}
+
+.formal-label {
+    font-size: 1.1rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: #1e2a5a;
+    margin: 0;
+}
+
+.formal-icon {
+    width: 120px;
+    height: auto;
+}
+
+.formal-note {
+    font-size: 0.95rem;
+    color: #666;
+    margin: 0;
+}
+
+.modal-close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: white;
+    color: #111;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+}
+
+.goodbye-text {
+    text-align: center;
+    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-style: normal;
+    font-size: 2.2rem;
+    color: #1e2a5a;
+    margin: 0;
+    padding: 0 2rem;
+    line-height: 0.6;
+}
+
+.goodbye-text:first-of-type {
+    padding-top: 1.2rem;
+    padding-left: 15%;
+    text-align: left;
+}
+
+.goodbye-text:last-of-type {
+    padding-bottom: 3rem;
+    padding-right: 19%;
+    text-align: right;
+}
+
+.closing-couple {
+    text-align: center;
+    padding: 1rem 2rem 3rem;
+}
+
+.closing-couple .names {
+    margin-bottom: 0.8rem;
+}
+
+.closing-couple .closing-names {
+    color: #1e2a5a;
+}
+
+.closing-couple .hero-title {
+    margin-bottom: 0;
+}
+
+.rsvp-section {
+    background: url('assets/img/StarryNight.jpg') center / cover no-repeat;
+    aspect-ratio: 1280 / 1014;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.rsvp-card {
+    background: white;
+    padding: 0;
+    max-width: 280px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    position: relative;
+}
+
+.rsvp-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.assist-title {
+    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-size: 4.2rem;
+    color: #1e2a5a;
+    margin: 0;
+}
+
+.assist-note {
+    font-size: 0.85rem;
+    color: #666;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.assist-note + .assist-note {
+    margin-top: -0.9rem;
+}
+
+.btn.assist-btn {
+    transform: translateX(2.5rem) translateY(1.2rem);
+    font-size: 0.7rem;
+    padding: 0.5rem 0.9rem;
+    letter-spacing: 0.06em;
+    min-width: 0;
+    width: auto;
+}
+
+.rsvp-card-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.rsvp {
+    padding: 4rem 2rem;
+    text-align: center;
+    background-color: #fafafa;
+}
+
+.rsvp h2 {
+    font-size: 2.5rem;
+    font-weight: 300;
+    margin-bottom: 1rem;
+    color: #2c3e50;
+    letter-spacing: 0.1em;
+}
+
+.rsvp p {
+    color: #666;
+    margin-bottom: 2rem;
+}
+
+.btn {
+    display: inline-block;
+    padding: 1rem 3rem;
+    background-color: #2c3e50;
+    color: white;
+    text-decoration: none;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background-color 0.3s;
+    border-radius: 50px;
+}
+
+.btn:hover {
+    background-color: #1a252f;
+}
+
+footer {
+    padding: 2rem;
+    text-align: center;
+    color: #999;
+    font-style: italic;
+}
+
+.footer-legal {
+    font-style: normal;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #aaa;
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .name-ana {
+        font-size: 4.8rem;
+        padding-right: 32%;
+    }
+
+    .dresscode-info {
+        background-size: 100% auto;
+    }
+
+    .parents {
+        flex-direction: column;
+        gap: 2.5rem;
+    }
+
+    .parent-names {
+        font-size: 2.2rem;
+    }
+
+    .date-card {
+        padding: 2.5rem 2rem;
+    }
+
+    .date-kicker {
+        font-size: 3.5rem;
+    }
+
+    .date-section {
+        width: 100%;
+    }
+
+    .date-value {
+        font-size: 4rem;
+    }
+
+    .countdown-title {
+        font-size: 5.5rem;
+    }
+
+    .countdown-grid {
+        gap: 1.2rem;
+    }
+
+    .count-num {
+        font-size: 2rem;
+    }
+
+    .count-label {
+        font-size: 0.65rem;
+    }
+
+    .location-wrap {
+        max-width: none;
+        width: calc(100% + 4rem);
+        margin: 2rem -2rem 0;
+    }
+
+    .location-wrap + .location-wrap {
+        margin: 0 -2rem;
+    }
+
+    .name-antonio {
+        font-size: 4.8rem;
+        margin-left: 5rem;
+    }
+
+    .details h2, .rsvp h2 {
+        font-size: 1.4rem;
+    }
+}
