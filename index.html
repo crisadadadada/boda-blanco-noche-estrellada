@@ -289,7 +289,10 @@
                 if (!overlay || overlay.classList.contains('hide')) { return; }
                 startMusic();
                 overlay.classList.add('hide');
-                setTimeout(function () { overlay.remove(); }, 800);
+                setTimeout(function () {
+                    overlay.remove();
+                    if (window.startAutoScroll) { window.startAutoScroll(); }
+                }, 800);
             }
             overlay.addEventListener('click', dismissOverlay);
             overlay.addEventListener('keydown', function (e) {
@@ -361,6 +364,45 @@
             }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
 
             mediaEls.forEach(function (el) { ioMedia.observe(el); });
+        })();
+
+        (function () {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+
+            var SPEED = 55;
+            var PAUSE_MS = 4000;
+            var running = false;
+            var pausedUntil = 0;
+            var last = 0;
+
+            function tick(now) {
+                if (!running) { return; }
+                var dt = (now - last) / 1000;
+                last = now;
+                if (now >= pausedUntil) {
+                    var max = document.documentElement.scrollHeight - window.innerHeight;
+                    if (window.scrollY < max - 5) {
+                        window.scrollBy(0, SPEED * dt);
+                    } else {
+                        running = false;
+                        return;
+                    }
+                }
+                requestAnimationFrame(tick);
+            }
+
+            window.startAutoScroll = function () {
+                if (running) { return; }
+                running = true;
+                last = performance.now();
+                requestAnimationFrame(tick);
+            };
+
+            ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(function (evt) {
+                window.addEventListener(evt, function () {
+                    pausedUntil = performance.now() + PAUSE_MS;
+                }, { passive: true });
+            });
         })();
 
         (function () {
