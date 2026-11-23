@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invitación de Boda</title>
-    <link rel="stylesheet" href="styles.css?v=9">
+    <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
     <section class="hero">
@@ -182,14 +182,23 @@
     <dialog class="map-modal" id="map-modal">
         <button class="modal-close" type="button" aria-label="Cerrar">×</button>
         <iframe title="Ubicación de la ceremonia en Google Maps" src="https://www.google.com/maps?q=-16.508538473529274,-68.1118702799749&output=embed" loading="lazy"></iframe>
+        <div class="modal-actions">
+            <a class="btn modal-btn" href="https://www.google.com/maps?q=-16.508538473529274,-68.1118702799749" target="_blank" rel="noopener">Abrir en Google Maps</a>
+        </div>
     </dialog>
 
     <dialog class="map-modal" id="map-modal-reception">
         <button class="modal-close" type="button" aria-label="Cerrar">×</button>
         <iframe title="Ubicación de la recepción en Google Maps" src="https://www.google.com/maps?q=-16.497963583319862,-68.1253825730129&output=embed" loading="lazy"></iframe>
+        <div class="modal-actions">
+            <a class="btn modal-btn" href="https://www.google.com/maps?q=-16.497963583319862,-68.1253825730129" target="_blank" rel="noopener">Abrir en Google Maps</a>
+        </div>
     </dialog>
 
     
+
+    <audio id="bg-music" src="assets/music/Shania%20Twain%20-%20You%20re%20Still%20The%20One.mp3" loop preload="auto"></audio>
+    <button id="music-toggle" class="music-toggle" type="button" aria-label="Activar música de fondo">♪</button>
 
     <footer>
         <p>Con todo nuestro amor, Ana & Antonio</p>
@@ -220,6 +229,36 @@
             }
             tick();
             setInterval(tick, 1000);
+        })();
+
+        (function () {
+            var audio = document.getElementById('bg-music');
+            var btn = document.getElementById('music-toggle');
+            audio.volume = 0.5;
+
+            function startMusic() {
+                audio.play().then(function () {
+                    btn.classList.add('is-playing');
+                    btn.setAttribute('aria-label', 'Pausar música');
+                }).catch(function () {});
+            }
+
+            ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+                document.addEventListener(evt, startMusic, { once: true, passive: true });
+            });
+
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (audio.paused) {
+                    audio.play();
+                    btn.classList.add('is-playing');
+                    btn.setAttribute('aria-label', 'Pausar música');
+                } else {
+                    audio.pause();
+                    btn.classList.remove('is-playing');
+                    btn.setAttribute('aria-label', 'Reanudar música');
+                }
+            });
         })();
 
         (function () {
