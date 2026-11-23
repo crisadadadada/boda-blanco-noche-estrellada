@@ -1059,3 +1059,146 @@ footer {
         transition: none;
     }
 }
+
+.welcome-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: linear-gradient(180deg, #0b132b 0%, #1c2541 55%, #2c3a63 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: opacity 0.7s ease;
+    padding: 2rem;
+}
+
+.welcome-overlay.hide {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.wo-kicker {
+    font-family: 'Georgia', serif;
+    font-size: 1rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: #d4af6a;
+    margin-bottom: 1rem;
+    animation: wo-in 0.9s ease 0.2s both;
+}
+
+.wo-names {
+    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-size: clamp(3.6rem, 12vw, 7.5rem);
+    color: #f5f0e6;
+    margin-bottom: 0.5rem;
+    animation: wo-in 0.9s ease 0.45s both;
+}
+
+.wo-amp {
+    font-size: 0.5em;
+    color: #d4af6a;
+}
+
+.wo-date {
+    font-family: 'Georgia', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #c9cede;
+    margin-bottom: 3rem;
+    animation: wo-in 0.9s ease 0.6s both;
+}
+
+.wo-hint {
+    font-family: 'Georgia', serif;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    color: #f5f0e6;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    animation: wo-in 0.9s ease 0.8s both, wo-pulse 1.8s ease-in-out 1.6s infinite;
+}
+
+.wo-note {
+    font-size: 1.5rem;
+    color: #d4af6a;
+}
+
+@keyframes wo-in {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes wo-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.55;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .welcome-overlay,
+    .wo-kicker,
+    .wo-names,
+    .wo-date,
+    .wo-hint {
+        animation: none;
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+.wo-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.wo-kicker,
+.wo-names,
+.wo-date,
+.wo-hint {
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(ellipse 70% 55% at 50% 50%, rgba(5, 8, 20, 0.72), rgba(5, 8, 20, 0.35) 55%, transparent 75%);
+    pointer-events: none;
+}
+
+.wo-kicker {
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}
+
+.wo-names {
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+}
+
+.wo-date {
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}
+
+.wo-hint {
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}

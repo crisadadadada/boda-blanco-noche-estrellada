@@ -4,9 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invitación de Boda</title>
-    <link rel="stylesheet" href="styles.css?v=17">
+    <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
+    <div class="welcome-overlay" id="welcome-overlay" role="button" tabindex="0" aria-label="Toca para comenzar">
+        <video class="wo-video" autoplay muted playsinline preload="auto">
+            <source src="assets/img/fondo-inicio.mp4" type="video/mp4">
+        </video>
+        <p class="wo-kicker">Nuestra Boda</p>
+        <p class="wo-names">Alexandra <span class="wo-amp">&amp;</span> José</p>
+        <p class="wo-date">26 de Diciembre, 2026</p>
+        <p class="wo-hint"><span class="wo-note">♪</span> Toca para comenzar</p>
+    </div>
+    <noscript><style>.welcome-overlay{display:none}</style></noscript>
+
     <section class="hero">
         <img src="assets/img/fondo1-video.webp" alt="" class="hero-border" aria-hidden="true">
         <div class="hero-content">
@@ -272,6 +283,18 @@
                     btn.setAttribute('aria-label', 'Pausar música');
                 }).catch(function () {});
             }
+
+            var overlay = document.getElementById('welcome-overlay');
+            function dismissOverlay() {
+                if (!overlay || overlay.classList.contains('hide')) { return; }
+                startMusic();
+                overlay.classList.add('hide');
+                setTimeout(function () { overlay.remove(); }, 800);
+            }
+            overlay.addEventListener('click', dismissOverlay);
+            overlay.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { dismissOverlay(); }
+            });
 
             ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
                 document.addEventListener(evt, startMusic, { once: true, passive: true });
