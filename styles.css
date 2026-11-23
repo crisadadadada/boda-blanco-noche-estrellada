@@ -76,17 +76,19 @@ body {
     line-height: 1;
 }
 
-.name-ana {
+.name-alexandra {
     font-size: 7rem;
 }
 
-.name-ana .amp {
-    font-size: 0.45em;
+.name-amp {
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    line-height: 1;
+    margin: 0.55em 0;
 }
 
-.name-antonio {
+.name-jose {
     font-size: 7rem;
-    margin-left: 8rem;
+    margin-left: 0;
     margin-top: -0.15em;
 }
 
@@ -742,9 +744,8 @@ footer {
 }
 
 @media (max-width: 768px) {
-    .name-ana {
+    .name-alexandra {
         font-size: 4.8rem;
-        padding-right: 32%;
     }
 
     .dresscode-info {
@@ -802,9 +803,9 @@ footer {
         margin: 0 -2rem;
     }
 
-    .name-antonio {
+    .name-jose {
         font-size: 4.8rem;
-        margin-left: 5rem;
+        margin-left: 0;
     }
 
     .details h2, .rsvp h2 {
@@ -847,4 +848,9 @@ footer {
 .modal-btn {
     padding: 0.7rem 2rem;
     font-size: 0.85rem;
+}
+
+.padrinos {
+    padding: 0 0 3rem;
+    text-align: center;
 }
