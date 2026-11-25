@@ -69,7 +69,7 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding: 2rem 2rem 12rem;
+    padding: 2rem 2rem 0;
 }
 
 @font-face {
@@ -149,7 +149,7 @@ body {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    margin-bottom: 8rem;
+    margin-bottom: 0;
     min-height: clamp(340px, 59vw, 570px);
 }
 
@@ -187,7 +187,7 @@ body {
 
 .quote-text {
     font-family: 'Brithney', 'Georgia', serif;
-    font-size: clamp(1.6rem, 5.5vw, 3rem);
+    font-size: clamp(2.2rem, 6.5vw, 4rem);
     color: #111;
     text-align: center;
     margin: 0 1rem;
@@ -215,6 +215,7 @@ body {
     .date-moon,
     .overlay-girasol,
     .reception-star,
+    .family-star,
     .hero-border,
     .hero .name-line {
         animation: none;
@@ -253,8 +254,36 @@ body {
 }
 
 .family {
-    padding: 3rem 0;
+    position: relative;
+    overflow: hidden;
+    padding: 2rem 2rem 5rem;
     text-align: center;
+}
+
+.family-star {
+    position: absolute;
+    z-index: 0;
+    height: auto;
+    pointer-events: none;
+    animation: star-twinkle 3.2s ease-in-out infinite, star-spin var(--spin-dur, 14s) linear infinite, star-drift var(--drift-dur, 9s) ease-in-out infinite alternate;
+}
+
+.family-star:nth-child(even) {
+    animation-direction: reverse, reverse, alternate-reverse;
+}
+
+.family-title,
+.family .callout,
+.family .parents {
+    position: relative;
+    z-index: 1;
+}
+
+.family-title {
+    font-family: 'Astoria', 'Georgia', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: #1e2a5a;
+    margin-bottom: 1.5rem;
 }
 
 .separator {
@@ -275,9 +304,14 @@ body {
 
 .parents {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 3.5rem;
+}
+
+.parents .separator {
+    width: min(480px, 75%);
+    margin-bottom: 0;
 }
 
 .parent-group h3 {
@@ -293,6 +327,20 @@ body {
     font-family: 'Brithney', 'Georgia', serif;
     font-size: 4rem;
     color: #111;
+}
+
+.event-icon {
+    display: block;
+    width: 4.5rem;
+    height: auto;
+    margin: 0 auto 1.2rem;
+}
+
+.family-icon {
+    display: block;
+    width: 3.2rem;
+    height: auto;
+    margin: 0 auto 0.8rem;
 }
 
 .date-section {
@@ -367,6 +415,14 @@ body {
     display: block;
     width: 100%;
     height: auto;
+}
+
+.separator-hero {
+    margin-top: -6%;
+}
+
+.separator-quote {
+    margin-top: -12%;
 }
 
 .countdown {
@@ -460,6 +516,28 @@ body {
     text-align: center;
     color: #1e2a5a;
     margin-top: 0;
+}
+
+.reception-note {
+    font-family: 'Brithney', 'Georgia', serif;
+    font-size: clamp(2.1rem, 5.8vw, 3.1rem);
+    color: #1e2a5a;
+    max-width: 32ch;
+    margin: 0 auto;
+    line-height: 1.5;
+}
+
+.reception-venue {
+    font-family: 'Georgia', serif;
+    font-weight: bold;
+    font-size: clamp(1.15rem, 3vw, 1.35rem);
+    color: #111;
+}
+
+.reception-zone {
+    font-family: 'Georgia', serif;
+    font-size: 1.1rem;
+    color: #666;
 }
 
 .location-wrap + .location-wrap {
@@ -590,69 +668,6 @@ body {
     border-radius: 8px;
 }
 
-.gifts {
-    position: relative;
-}
-
-.gift-bg {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-.gift-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    margin: 0;
-    font-family: 'Le Jour Script', 'Georgia', serif;
-    font-weight: normal;
-    font-size: clamp(5rem, 7vw, 6rem);
-    color: #1e2a5a;
-}
-
-.gifts-detail {
-    padding: 3rem 2rem 0;
-    text-align: center;
-}
-
-.gifts-message {
-    max-width: 560px;
-    margin: 0 auto 2.5rem;
-    font-size: 1.05rem;
-    color: #444;
-    line-height: 1.7;
-}
-
-.gifts-options {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2.5rem;
-}
-
-.gift-icon {
-    color: #1e2a5a;
-    transition: transform 0.2s;
-}
-
-.gift-icon:hover {
-    transform: scale(1.12);
-}
-
-.gift-icon svg {
-    display: block;
-    width: 60px;
-    height: 60px;
-}
-
-.gifts-or {
-    font-family: 'Le Jour Script', 'Georgia', serif;
-    font-size: 1.8rem;
-    color: #1e2a5a;
-}
-
 .dresscode {
     position: relative;
 }
@@ -769,6 +784,13 @@ body {
 
 .closing-couple .hero-title {
     margin-bottom: 0;
+}
+
+.closing-message {
+    font-family: 'Astoria', 'Georgia', serif;
+    font-size: clamp(1.3rem, 3.5vw, 1.7rem);
+    color: #1e2a5a;
+    margin-top: 1.4rem;
 }
 
 .rsvp-section {
@@ -996,11 +1018,6 @@ footer {
     font-size: 0.85rem;
 }
 
-.padrinos {
-    padding: 0 0 3rem;
-    text-align: center;
-}
-
 .bg-video {
     position: absolute;
     inset: 0;
@@ -1080,22 +1097,30 @@ footer {
     pointer-events: none;
 }
 
-.wo-kicker {
-    font-family: 'Georgia', serif;
-    font-size: 1rem;
-    letter-spacing: 0.35em;
-    text-transform: uppercase;
+.wo-message {
+    font-family: 'Astoria', 'Georgia', serif;
+    font-size: clamp(2rem, 6vw, 3rem);
+    letter-spacing: 0.04em;
+    color: #e8e4d8;
+    max-width: 36ch;
+    margin-bottom: 1.4rem;
+    animation: wo-in 0.9s ease 0.15s both;
+}
+
+.wo-title {
+    font-family: 'Astoria', 'Georgia', serif;
+    font-size: clamp(2.2rem, 7vw, 4rem);
     color: #d4af6a;
-    margin-bottom: 1rem;
-    animation: wo-in 0.9s ease 0.2s both;
+    margin-bottom: 0.8rem;
+    animation: wo-in 0.9s ease 0.4s both;
 }
 
 .wo-names {
     font-family: 'Le Jour Script', 'Georgia', serif;
-    font-size: clamp(3.6rem, 12vw, 7.5rem);
+    font-size: clamp(2.6rem, 8vw, 4.5rem);
     color: #f5f0e6;
-    margin-bottom: 0.5rem;
-    animation: wo-in 0.9s ease 0.45s both;
+    margin-bottom: 0.8rem;
+    animation: wo-in 0.9s ease 0.6s both;
 }
 
 .wo-amp {
@@ -1110,7 +1135,7 @@ footer {
     text-transform: uppercase;
     color: #c9cede;
     margin-bottom: 3rem;
-    animation: wo-in 0.9s ease 0.6s both;
+    animation: wo-in 0.9s ease 0.8s both;
 }
 
 .wo-hint {
@@ -1118,10 +1143,20 @@ footer {
     font-size: 1rem;
     letter-spacing: 0.15em;
     color: #f5f0e6;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    animation: wo-in 0.9s ease 0.8s both, wo-pulse 1.8s ease-in-out 1.6s infinite;
+    border: 1px solid rgba(212, 175, 106, 0.75);
+    border-radius: 50px;
+    padding: 0.85rem 2.2rem;
+    background: rgba(212, 175, 106, 0.12);
+    transition: transform 0.3s ease, background 0.3s ease;
+    animation: wo-in 0.9s ease 1s both, wo-pulse 1.8s ease-in-out 1.8s infinite;
+}
+
+.wo-hint:hover {
+    transform: scale(1.06);
+    background: rgba(212, 175, 106, 0.25);
 }
 
 .wo-note {
@@ -1151,13 +1186,16 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
     .welcome-overlay,
-    .wo-kicker,
+    .wo-message,
+    .wo-title,
     .wo-names,
     .wo-date,
-    .wo-hint {
+    .wo-hint,
+    .wo-star {
         animation: none;
         opacity: 1;
         translate: 0 0;
+        scale: 1;
     }
 }
 
@@ -1170,7 +1208,8 @@ footer {
     z-index: 0;
 }
 
-.wo-kicker,
+.wo-message,
+.wo-title,
 .wo-names,
 .wo-date,
 .wo-hint {
@@ -1187,18 +1226,41 @@ footer {
     pointer-events: none;
 }
 
-.wo-kicker {
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
-}
-
-.wo-names {
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
-}
-
-.wo-date {
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
-}
-
+.wo-message,
+.wo-title,
+.wo-names,
+.wo-date,
 .wo-hint {
     text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}
+
+.wo-stars {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.wo-star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+    animation: wo-twinkle var(--tw-dur, 3s) ease-in-out var(--tw-delay, 0s) infinite;
+}
+
+@keyframes wo-twinkle {
+    0%, 100% {
+        opacity: 0.15;
+        scale: 0.8;
+    }
+    50% {
+        opacity: 1;
+        scale: 1.15;
+    }
+}
+
+.quote-author {
+    font-size: 0.80em;
 }
