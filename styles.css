@@ -1097,6 +1097,14 @@ footer {
     pointer-events: none;
 }
 
+.wo-icon {
+    display: block;
+    width: 5rem;
+    height: auto;
+    margin-bottom: 1.6rem;
+    animation: wo-in 0.9s ease 0.05s both;
+}
+
 .wo-message {
     font-family: 'Astoria', 'Georgia', serif;
     font-size: clamp(2rem, 6vw, 3rem);
@@ -1186,6 +1194,7 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
     .welcome-overlay,
+    .wo-icon,
     .wo-message,
     .wo-title,
     .wo-names,
@@ -1208,6 +1217,7 @@ footer {
     z-index: 0;
 }
 
+.wo-icon,
 .wo-message,
 .wo-title,
 .wo-names,
