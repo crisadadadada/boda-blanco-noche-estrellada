@@ -167,25 +167,39 @@
             <div class="stats" id="stats"></div>
 
             <div class="card">
-                <h2>Agregar invitado</h2>
-                <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center">
-                    <input type="text" id="new-name" placeholder="Nombre del invitado" style="flex:1;min-width:200px">
-                    <select id="new-pases">
-                        <option value="1">1 pase</option>
-                        <option value="2" selected>2 pases</option>
-                        <option value="3">3 pases</option>
-                        <option value="4">4 pases</option>
-                    </select>
-                    <button id="add-btn">Agregar</button>
-                </div>
-            </div>
-
-            <div class="card">
                 <div class="topbar">
                     <h2 style="margin:0">Invitados</h2>
-                    <button class="ghost" id="logout-btn">Salir</button>
+                    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;justify-content:flex-end">
+                        <button class="ghost" id="export-btn">Exportar confirmados</button>
+                        <button id="add-open-btn">+ Agregar nuevo invitado</button>
+                        <button class="ghost" id="logout-btn">Salir</button>
+                    </div>
                 </div>
                 <div class="guest-grid" id="guest-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR -->
+    <div class="modal-overlay hidden" id="modal-add">
+        <div class="modal" style="max-width:380px">
+            <h2>Agregar nuevo invitado</h2>
+            <div class="field">
+                <label>Nombre</label>
+                <input type="text" id="new-name" placeholder="Ej: Juan Pérez y Sra">
+            </div>
+            <div class="field">
+                <label>Pases disponibles</label>
+                <select id="new-pases">
+                    <option value="1">1 pase</option>
+                    <option value="2" selected>2 pases</option>
+                    <option value="3">3 pases</option>
+                    <option value="4">4 pases</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button id="add-btn">Agregar</button>
+                <button class="ghost" id="add-close">Cancelar</button>
             </div>
         </div>
     </div>
@@ -387,6 +401,43 @@
                 location.reload();
             });
 
+            // ---------- EXPORTAR ----------
+            document.getElementById('export-btn').addEventListener('click', function () {
+                var confirmados = guests.filter(function (g) { return g.estado === 'confirmado'; });
+                if (!confirmados.length) { msg('No hay invitados confirmados aún'); return; }
+                var csv = '﻿Nombre;Asistentes;Pases\n';
+                var total = 0;
+                confirmados.forEach(function (g) {
+                    total += g.asistentes;
+                    csv += '"' + g.nombre.replace(/"/g, '""') + '";' + g.asistentes + ';' + g.pases + '\n';
+                });
+                csv += '"TOTAL";' + total + ';\n';
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'confirmados-boda.csv';
+                a.click();
+                URL.revokeObjectURL(a.href);
+                msg('');
+            });
+
+            // ---------- MODAL AGREGAR ----------
+            var addModal = document.getElementById('modal-add');
+            document.getElementById('add-open-btn').addEventListener('click', function () {
+                document.getElementById('new-name').value = '';
+                addModal.classList.remove('hidden');
+                document.getElementById('new-name').focus();
+            });
+            document.getElementById('add-close').addEventListener('click', function () {
+                addModal.classList.add('hidden');
+            });
+            addModal.addEventListener('click', function (e) {
+                if (e.target === this) { this.classList.add('hidden'); }
+            });
+            document.getElementById('new-name').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') { document.getElementById('add-btn').click(); }
+            });
+
             document.getElementById('add-btn').addEventListener('click', function () {
                 var nombre = document.getElementById('new-name').value.trim();
                 var pases = parseInt(document.getElementById('new-pases').value, 10);
@@ -396,7 +447,7 @@
                     headers: headers(token),
                     body: JSON.stringify({ nombre: nombre, pases: pases, token: genToken() })
                 }).then(function (r) { return r.json(); }).then(function () {
-                    document.getElementById('new-name').value = '';
+                    addModal.classList.add('hidden');
                     msg('');
                     loadGuests();
                 });
