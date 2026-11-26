@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
 import 'config.dart';
 
 void main() => runApp(const BodaApp());
@@ -333,6 +334,39 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _shareGuest(Guest g) {
+    SharePlus.instance.share(ShareParams(
+      text: 'Hola ${g.nombre}, aquí está tu invitación a nuestra boda:\n${g.link}',
+      subject: 'Invitación boda Alexandra & José',
+    ));
+  }
+
+  Future<void> _export() async {
+    final confirmados = _list.where((g) => g.estado == 'confirmado').toList();
+    if (confirmados.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No hay invitados confirmados aún')),
+      );
+      return;
+    }
+    var csv = '﻿Nombre;Asistentes;Pases\n';
+    var total = 0;
+    for (final g in confirmados) {
+      total += g.asistentes;
+      csv += '"${g.nombre.replaceAll('"', '""')}";${g.asistentes};${g.pases}\n';
+    }
+    csv += '"TOTAL";$total;\n';
+    await SharePlus.instance.share(ShareParams(
+      files: [
+        XFile.fromData(
+          utf8.encode(csv),
+          mimeType: 'text/csv',
+          name: 'confirmados-boda.csv',
+        ),
+      ],
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -340,6 +374,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('Invitados', style: TextStyle(color: Colors.white)),
         backgroundColor: navy,
         actions: [
+          IconButton(icon: const Icon(Icons.ios_share, color: Colors.white), onPressed: _export, tooltip: 'Exportar confirmados'),
           IconButton(icon: const Icon(Icons.logout, color: Colors.white), onPressed: widget.onLogout),
         ],
       ),
@@ -373,6 +408,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         guest: g,
                         onTap: () => _editGuest(g),
                         onCopy: () => _copyLink(g),
+                        onShare: () => _shareGuest(g),
                       )),
                 ],
               ),
@@ -439,7 +475,8 @@ class _GuestTile extends StatelessWidget {
   final Guest guest;
   final VoidCallback onTap;
   final VoidCallback onCopy;
-  const _GuestTile({required this.guest, required this.onTap, required this.onCopy});
+  final VoidCallback onShare;
+  const _GuestTile({required this.guest, required this.onTap, required this.onCopy, required this.onShare});
 
   Color get _estadoColor => switch (guest.estado) {
         'confirmado' => Colors.green,
@@ -471,6 +508,7 @@ class _GuestTile extends StatelessWidget {
               visualDensity: VisualDensity.compact,
             ),
             IconButton(icon: const Icon(Icons.copy, size: 20), onPressed: onCopy, tooltip: 'Copiar link'),
+            IconButton(icon: const Icon(Icons.share, size: 20), onPressed: onShare, tooltip: 'Enviar por WhatsApp'),
           ],
         ),
       ),
