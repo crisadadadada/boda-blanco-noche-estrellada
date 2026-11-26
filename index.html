@@ -159,7 +159,7 @@
             <div class="location-content">
                 <p class="reception-title">Recepción</p>
                 <img class="event-icon" src="assets/img/icono-copas.gif" alt="">
-                <p class="parent-names">Después de la ceremonia, los esperamos para continuar nuestra celebración inolvidable en el...</p>
+                <p class="parent-names">Después de la ceremonia, los esperamos para continuar nuestra celebración inolvidable en el</p>
                 <p class="location-address">Salón de Eventos R. Castrillo</p>
                 <p class="location-address">Miraflores</p>
                 <button class="btn" data-modal="map-modal-reception" type="button">Ver ubicación</button>
@@ -193,7 +193,7 @@
             <img class="rsvp-card-img" src="assets/img/card_asistencia-01.webp" alt="">
             <div class="rsvp-content">
                 <p class="assist-title">Asistencia</p>
-                <p class="location-address">Se ruega confirmar hasta el 11 de diciembre de 2026</p>
+                <p class="location-address assist-deadline">Se ruega confirmar hasta el 11 de diciembre de 2026</p>
                 
                 <button class="btn assist-btn" type="button">Confirmar aquí</button>
             </div>
@@ -213,6 +213,20 @@
             <span class="name-line name-jose">José</span>
         </h2>
         
+    </section>
+
+    <section class="guest-rsvp" id="guest-rsvp" hidden>
+        <div class="guest-card">
+            <p class="family-title" id="guest-hi">Hola</p>
+            <p class="guest-sub" id="guest-sub"></p>
+            <div class="guest-actions" id="guest-actions">
+                <p class="location-address">¿Cuántos asistirán?</p>
+                <div class="guest-count" id="guest-count"></div>
+                <button class="btn guest-confirm" id="guest-confirm" type="button">Confirmar asistencia</button>
+                <button class="btn guest-decline" id="guest-decline" type="button">No podré asistir</button>
+            </div>
+            <p class="guest-status" id="guest-status" hidden></p>
+        </div>
     </section>
 
     <dialog class="map-modal" id="map-modal">
@@ -243,6 +257,7 @@
 
     </footer>
 
+    <script src="config.js"></script>
     <script>
         (function () {
             var section = document.querySelector('.countdown');
@@ -490,6 +505,107 @@
                     if (e.target === modal) { modal.close(); }
                 });
             });
+        })();
+    </script>
+
+    <script>
+        (function () {
+            var section = document.getElementById('guest-rsvp');
+            if (!section) { return; }
+
+            var params = new URLSearchParams(window.location.search);
+            var token = params.get('i');
+            if (!token && window.location.pathname.indexOf('/i/') === 0) {
+                token = window.location.pathname.split('/i/')[1].split('/')[0];
+            }
+            if (!token || typeof SUPABASE_URL === 'undefined' || SUPABASE_URL.indexOf('TU-PROYECTO') !== -1) { return; }
+
+            var headers = {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+                'Content-Type': 'application/json'
+            };
+
+            function rpc(fn, body) {
+                return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(body)
+                }).then(function (r) { return r.json(); });
+            }
+
+            var guest = null;
+            var selected = 1;
+
+            function renderCount() {
+                var wrap = document.getElementById('guest-count');
+                wrap.innerHTML = '';
+                for (var i = 1; i <= guest.pases; i++) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'guest-num' + (i === selected ? ' active' : '');
+                    b.textContent = i;
+                    b.addEventListener('click', function () {
+                        selected = parseInt(this.textContent, 10);
+                        renderCount();
+                    });
+                    wrap.appendChild(b);
+                }
+            }
+
+            function showStatus(msg, ok) {
+                var el = document.getElementById('guest-status');
+                el.textContent = msg;
+                el.className = 'guest-status' + (ok ? ' ok' : ' err');
+                el.hidden = false;
+            }
+
+            function applyState() {
+                document.getElementById('guest-actions').hidden = guest.estado !== 'pendiente';
+                document.getElementById('guest-count-label');
+                if (guest.estado === 'confirmado') {
+                    showStatus('¡Confirmado! Asistirán ' + guest.asistentes + (guest.asistentes === 1 ? ' persona' : ' personas') + '. ¡Nos vemos!', true);
+                } else if (guest.estado === 'no') {
+                    showStatus('Entendido, lamentamos que no puedas acompañarnos. ¡Gracias por avisar!', true);
+                }
+            }
+
+            rpc('get_invitado', { p_token: token }).then(function (rows) {
+                if (!Array.isArray(rows) || rows.length === 0) { return; }
+                guest = rows[0];
+                document.getElementById('guest-hi').textContent = 'Hola, ' + guest.nombre;
+                document.getElementById('guest-sub').textContent = guest.pases === 1
+                    ? 'Tienes 1 pase disponible para la celebración.'
+                    : 'Tienes ' + guest.pases + ' pases disponibles para la celebración.';
+                selected = Math.min(guest.asistentes || 1, guest.pases);
+                renderCount();
+                section.hidden = false;
+                applyState();
+
+                document.getElementById('guest-confirm').addEventListener('click', function () {
+                    rpc('confirmar_asistencia', { p_token: token, p_estado: 'confirmado', p_asistentes: selected }).then(function (res) {
+                        if (res && res.ok) {
+                            guest.estado = 'confirmado';
+                            guest.asistentes = selected;
+                            applyState();
+                        } else {
+                            showStatus('No se pudo confirmar, intenta de nuevo.', false);
+                        }
+                    });
+                });
+
+                document.getElementById('guest-decline').addEventListener('click', function () {
+                    rpc('confirmar_asistencia', { p_token: token, p_estado: 'no', p_asistentes: 0 }).then(function (res) {
+                        if (res && res.ok) {
+                            guest.estado = 'no';
+                            guest.asistentes = 0;
+                            applyState();
+                        } else {
+                            showStatus('No se pudo registrar, intenta de nuevo.', false);
+                        }
+                    });
+                });
+            }).catch(function () { /* invitación normal sin personalizar */ });
         })();
     </script>
 </body>

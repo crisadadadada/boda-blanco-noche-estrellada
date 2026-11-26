@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Invitados — Alexandra & José</title>
+    <link rel="stylesheet" href="styles.css?v=39">
+    <style>
+        body {
+            background: #f6f4ee;
+            font-family: 'Miracle History', 'Georgia', serif;
+            margin: 0;
+            padding: 2rem 1rem 4rem;
+        }
+        .admin-wrap { max-width: 960px; margin: 0 auto; }
+        h1 {
+            font-family: 'Australian Mirages', 'Georgia', serif;
+            color: #1e2a5a;
+            text-align: center;
+            font-size: 2rem;
+        }
+        .stats {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 1.5rem 0 2rem;
+        }
+        .stat {
+            background: #fff;
+            border: 1px solid rgba(212,175,106,.4);
+            border-radius: 12px;
+            padding: 0.9rem 1.4rem;
+            text-align: center;
+            min-width: 120px;
+        }
+        .stat b { display: block; font-size: 1.6rem; color: #1e2a5a; }
+        .stat span { font-size: 0.85rem; color: #777; }
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 10px 35px rgba(11,19,43,.08);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        th, td { padding: 0.6rem 0.5rem; text-align: left; border-bottom: 1px solid #eee; }
+        th { font-family: 'Australian Mirages', 'Georgia', serif; color: #1e2a5a; font-size: 0.95rem; }
+        .estado { font-size: 0.8rem; padding: 0.2rem 0.6rem; border-radius: 20px; }
+        .estado.pendiente { background: #f3e9d2; color: #8a6d1f; }
+        .estado.confirmado { background: #dff0d8; color: #2e6b1e; }
+        .estado.no { background: #f6dcdc; color: #8a2e2e; }
+        input, select {
+            font-family: inherit;
+            padding: 0.5rem 0.7rem;
+            border: 1px solid #d8d2c4;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            background: #1e2a5a;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        button.ghost { background: #eee8d8; color: #1e2a5a; }
+        button.small { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+        .row-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+        .login-card { max-width: 380px; margin: 4rem auto; }
+        .login-card input { width: 100%; box-sizing: border-box; margin-bottom: 0.8rem; }
+        .msg { text-align: center; color: #a33; min-height: 1.2em; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .hidden { display: none !important; }
+        .copy-ok { color: #2e6b1e; font-size: 0.8rem; }
+        @media (max-width: 700px) {
+            table, thead, tbody, th, td, tr { display: block; }
+            thead { display: none; }
+            td { display: flex; justify-content: space-between; gap: 1rem; border: none; padding: 0.4rem 0; }
+            td::before { content: attr(data-label); font-weight: bold; color: #1e2a5a; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrap">
+        <h1>Panel de Invitados</h1>
+        <p class="msg" id="global-msg"></p>
+
+        <!-- LOGIN -->
+        <div class="card login-card" id="login-card">
+            <input type="email" id="email" placeholder="Email" autocomplete="username">
+            <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password">
+            <button id="login-btn" style="width:100%">Ingresar</button>
+        </div>
+
+        <!-- PANEL -->
+        <div id="panel" class="hidden">
+            <div class="stats" id="stats"></div>
+
+            <div class="card">
+                <h2 style="font-family:'Australian Mirages',Georgia,serif;color:#1e2a5a;margin-top:0">Agregar invitado</h2>
+                <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center">
+                    <input type="text" id="new-name" placeholder="Nombre del invitado" style="flex:1;min-width:200px">
+                    <select id="new-pases">
+                        <option value="1">1 pase</option>
+                        <option value="2" selected>2 pases</option>
+                        <option value="3">3 pases</option>
+                        <option value="4">4 pases</option>
+                    </select>
+                    <button id="add-btn">Agregar</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="topbar">
+                    <h2 style="font-family:'Australian Mirages',Georgia,serif;color:#1e2a5a;margin:0">Invitados</h2>
+                    <button class="ghost" id="logout-btn">Salir</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th><th>Pases</th><th>Estado</th><th>Asistentes</th><th>Link</th><th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guest-rows"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        (function () {
+            var SB = SUPABASE_URL;
+            var KEY = SUPABASE_ANON_KEY;
+            var token = sessionStorage.getItem('admin_jwt');
+            var guests = [];
+
+            function msg(t) { document.getElementById('global-msg').textContent = t || ''; }
+
+            function headers(jwt) {
+                return {
+                    'apikey': KEY,
+                    'Authorization': 'Bearer ' + (jwt || KEY),
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=representation'
+                };
+            }
+
+            function siteUrl() { return window.location.origin + window.location.pathname.replace('admin.html', 'index.html'); }
+
+            function guestLink(t) { return siteUrl() + '?i=' + t; }
+
+            function genToken() {
+                var chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+                var out = '';
+                for (var i = 0; i < 6; i++) { out += chars.charAt(Math.floor(Math.random() * chars.length)); }
+                return out;
+            }
+
+            function estadoLabel(e) {
+                return e === 'confirmado' ? 'Confirmado' : e === 'no' ? 'No asistirá' : 'Pendiente';
+            }
+
+            function renderStats() {
+                var conf = 0, pend = 0, no = 0, asistentes = 0, pasesTotal = 0;
+                guests.forEach(function (g) {
+                    pasesTotal += g.pases;
+                    if (g.estado === 'confirmado') { conf++; asistentes += g.asistentes; }
+                    else if (g.estado === 'no') { no++; }
+                    else { pend++; }
+                });
+                document.getElementById('stats').innerHTML =
+                    '<div class="stat"><b>' + guests.length + '</b><span>invitados</span></div>' +
+                    '<div class="stat"><b>' + conf + '</b><span>confirmados</span></div>' +
+                    '<div class="stat"><b>' + pend + '</b><span>pendientes</span></div>' +
+                    '<div class="stat"><b>' + no + '</b><span>no asistirán</span></div>' +
+                    '<div class="stat"><b>' + asistentes + ' / ' + pasesTotal + '</b><span>asistentes / pases</span></div>';
+            }
+
+            function renderRows() {
+                var tbody = document.getElementById('guest-rows');
+                tbody.innerHTML = '';
+                guests.forEach(function (g) {
+                    var tr = document.createElement('tr');
+                    var link = guestLink(g.token);
+                    tr.innerHTML =
+                        '<td data-label="Nombre">' + escapeHtml(g.nombre) + '</td>' +
+                        '<td data-label="Pases">' + g.pases + '</td>' +
+                        '<td data-label="Estado"><span class="estado ' + g.estado + '">' + estadoLabel(g.estado) + '</span></td>' +
+                        '<td data-label="Asistentes">' + g.asistentes + '</td>' +
+                        '<td data-label="Link"><button class="small" data-copy="' + link + '">Copiar</button> <span class="copy-ok" data-copied></span></td>' +
+                        '<td data-label="Acciones"><div class="row-actions">' +
+                            '<select data-f="estado-' + g.id + '">' +
+                                '<option value="pendiente"' + (g.estado === 'pendiente' ? ' selected' : '') + '>Pendiente</option>' +
+                                '<option value="confirmado"' + (g.estado === 'confirmado' ? ' selected' : '') + '>Confirmado</option>' +
+                                '<option value="no"' + (g.estado === 'no' ? ' selected' : '') + '>No asistirá</option>' +
+                            '</select>' +
+                            '<input type="number" min="0" max="' + g.pases + '" value="' + g.asistentes + '" data-f="asist-" style="width:60px" id="asist-' + g.id + '">' +
+                            '<button class="small" data-save="' + g.id + '">Guardar</button>' +
+                        '</div></td>';
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function escapeHtml(s) {
+                return String(s).replace(/[&<>"']/g, function (c) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                });
+            }
+
+            function loadGuests() {
+                return fetch(SB + '/rest/v1/invitados?select=*&order=nombre', { headers: headers(token) })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (!Array.isArray(data)) { msg('Error cargando invitados'); return; }
+                        guests = data;
+                        renderStats();
+                        renderRows();
+                    });
+            }
+
+            function showPanel() {
+                document.getElementById('login-card').classList.add('hidden');
+                document.getElementById('panel').classList.remove('hidden');
+                loadGuests();
+            }
+
+            // ---------- LOGIN ----------
+            document.getElementById('login-btn').addEventListener('click', function () {
+                var email = document.getElementById('email').value.trim();
+                var pass = document.getElementById('password').value;
+                fetch(SB + '/auth/v1/token?grant_type=password', {
+                    method: 'POST',
+                    headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, password: pass })
+                }).then(function (r) { return r.json(); }).then(function (data) {
+                    if (data.access_token) {
+                        token = data.access_token;
+                        sessionStorage.setItem('admin_jwt', token);
+                        msg('');
+                        showPanel();
+                    } else {
+                        msg('Credenciales incorrectas');
+                    }
+                }).catch(function () { msg('Error de conexión'); });
+            });
+
+            document.getElementById('password').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') { document.getElementById('login-btn').click(); }
+            });
+
+            // ---------- PANEL EVENTS ----------
+            document.getElementById('logout-btn').addEventListener('click', function () {
+                sessionStorage.removeItem('admin_jwt');
+                token = null;
+                location.reload();
+            });
+
+            document.getElementById('add-btn').addEventListener('click', function () {
+                var nombre = document.getElementById('new-name').value.trim();
+                var pases = parseInt(document.getElementById('new-pases').value, 10);
+                if (!nombre) { msg('Escribe el nombre'); return; }
+                fetch(SB + '/rest/v1/invitados', {
+                    method: 'POST',
+                    headers: headers(token),
+                    body: JSON.stringify({ nombre: nombre, pases: pases, token: genToken() })
+                }).then(function (r) { return r.json(); }).then(function () {
+                    document.getElementById('new-name').value = '';
+                    msg('');
+                    loadGuests();
+                });
+            });
+
+            document.getElementById('guest-rows').addEventListener('click', function (e) {
+                var btn = e.target.closest('button');
+                if (!btn) { return; }
+                if (btn.dataset.copy) {
+                    navigator.clipboard.writeText(btn.dataset.copy).then(function () {
+                        btn.nextElementSibling.textContent = '¡Copiado!';
+                        setTimeout(function () { btn.nextElementSibling.textContent = ''; }, 1500);
+                    });
+                    return;
+                }
+                if (btn.dataset.save) {
+                    var id = btn.dataset.save;
+                    var estado = document.querySelector('[data-f="estado-' + id + '"]').value;
+                    var asistentes = parseInt(document.getElementById('asist-' + id).value, 10) || 0;
+                    fetch(SB + '/rest/v1/invitados?id=eq.' + id, {
+                        method: 'PATCH',
+                        headers: headers(token),
+                        body: JSON.stringify({ estado: estado, asistentes: estado === 'no' ? 0 : asistentes })
+                    }).then(function () { loadGuests(); });
+                }
+            });
+
+            // ---------- INIT ----------
+            if (token) {
+                // verificar que el token siga siendo válido
+                fetch(SB + '/auth/v1/user', { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (u) { if (u.id) { showPanel(); } });
+            }
+        })();
+    </script>
+</body>
+</html>

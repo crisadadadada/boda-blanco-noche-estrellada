@@ -1,0 +1,585 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'config.dart';
+
+void main() => runApp(const BodaApp());
+
+// ---------- Tema ----------
+const navy = Color(0xFF1E2A5A);
+const navyDark = Color(0xFF0B132B);
+const gold = Color(0xFFD4AF6A);
+
+class BodaApp extends StatelessWidget {
+  const BodaApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Boda A&J — Invitados',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: navy, primary: navy),
+        useMaterial3: true,
+        fontFamily: 'serif',
+      ),
+      home: const AuthGate(),
+    );
+  }
+}
+
+// ---------- API ----------
+class Api {
+  static Map<String, String> headers(String jwt) => {
+        'apikey': supabaseAnonKey,
+        'Authorization': 'Bearer $jwt',
+        'Content-Type': 'application/json',
+      };
+
+  static Future<String?> login(String email, String pass) async {
+    final res = await http.post(
+      Uri.parse('$supabaseUrl/auth/v1/token?grant_type=password'),
+      headers: {'apikey': supabaseAnonKey, 'Content-Type': 'application/json'},
+      body: jsonEncode({'email': email, 'password': pass}),
+    );
+    if (res.statusCode == 200) {
+      return jsonDecode(res.body)['access_token'] as String?;
+    }
+    return null;
+  }
+
+  static Future<bool> checkToken(String jwt) async {
+    final res = await http.get(
+      Uri.parse('$supabaseUrl/auth/v1/user'),
+      headers: {'apikey': supabaseAnonKey, 'Authorization': 'Bearer $jwt'},
+    );
+    return res.statusCode == 200;
+  }
+
+  static Future<List<Guest>> list(String jwt) async {
+    final res = await http.get(
+      Uri.parse('$supabaseUrl/rest/v1/invitados?select=*&order=nombre'),
+      headers: headers(jwt),
+    );
+    if (res.statusCode != 200) return [];
+    return (jsonDecode(res.body) as List)
+        .map((e) => Guest.fromJson(e))
+        .toList();
+  }
+
+  static Future<void> insert(String jwt, String nombre, int pases) async {
+    await http.post(
+      Uri.parse('$supabaseUrl/rest/v1/invitados'),
+      headers: headers(jwt),
+      body: jsonEncode({
+        'nombre': nombre,
+        'pases': pases,
+        'token': _genToken(),
+      }),
+    );
+  }
+
+  static Future<void> update(String jwt, Guest g) async {
+    await http.patch(
+      Uri.parse('$supabaseUrl/rest/v1/invitados?id=eq.${g.id}'),
+      headers: headers(jwt),
+      body: jsonEncode({
+        'estado': g.estado,
+        'asistentes': g.estado == 'no' ? 0 : g.asistentes,
+      }),
+    );
+  }
+
+  static Future<void> delete(String jwt, String id) async {
+    await http.delete(
+      Uri.parse('$supabaseUrl/rest/v1/invitados?id=eq.$id'),
+      headers: headers(jwt),
+    );
+  }
+
+  static String _genToken() {
+    const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+    final r = DateTime.now().microsecondsSinceEpoch;
+    var out = '';
+    for (var i = 0; i < 6; i++) {
+      out += chars[(r + i * 7) % chars.length];
+    }
+    return out;
+  }
+}
+
+// ---------- Modelo ----------
+class Guest {
+  final String id;
+  final String nombre;
+  final int pases;
+  final String token;
+  String estado;
+  int asistentes;
+
+  Guest({
+    required this.id,
+    required this.nombre,
+    required this.pases,
+    required this.token,
+    required this.estado,
+    required this.asistentes,
+  });
+
+  factory Guest.fromJson(Map<String, dynamic> j) => Guest(
+        id: j['id'],
+        nombre: j['nombre'],
+        pases: j['pases'],
+        token: j['token'],
+        estado: j['estado'] ?? 'pendiente',
+        asistentes: j['asistentes'] ?? 0,
+      );
+
+  String get link => '$siteUrl?i=$token';
+
+  String get estadoLabel => switch (estado) {
+        'confirmado' => 'Confirmado',
+        'no' => 'No asistirá',
+        _ => 'Pendiente',
+      };
+}
+
+// ---------- Auth ----------
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  String? _jwt;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _restore();
+  }
+
+  Future<void> _restore() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('jwt');
+    if (saved != null && await Api.checkToken(saved)) {
+      setState(() { _jwt = saved; _loading = false; });
+    } else {
+      setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_jwt == null) {
+      return LoginScreen(onLogin: (jwt) async {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('jwt', jwt);
+        setState(() => _jwt = jwt);
+      });
+    }
+    return HomeScreen(
+      jwt: _jwt!,
+      onLogout: () async {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove('jwt');
+        setState(() => _jwt = null);
+      },
+    );
+  }
+}
+
+class LoginScreen extends StatefulWidget {
+  final void Function(String jwt) onLogin;
+  const LoginScreen({super.key, required this.onLogin});
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _email = TextEditingController();
+  final _pass = TextEditingController();
+  bool _busy = false;
+  String _error = '';
+
+  Future<void> _login() async {
+    setState(() { _busy = true; _error = ''; });
+    final jwt = await Api.login(_email.text.trim(), _pass.text);
+    if (jwt != null) {
+      widget.onLogin(jwt);
+    } else {
+      setState(() { _busy = false; _error = 'Credenciales incorrectas'; });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: navyDark,
+      body: Center(
+        child: Card(
+          margin: const EdgeInsets.all(24),
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Boda Alexandra & José',
+                    style: TextStyle(fontSize: 22, color: navy, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                const Text('Panel de invitados', style: TextStyle(color: Colors.grey)),
+                const SizedBox(height: 24),
+                TextField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _pass,
+                  obscureText: true,
+                  decoration: const InputDecoration(labelText: 'Contraseña', border: OutlineInputBorder()),
+                  onSubmitted: (_) => _login(),
+                ),
+                const SizedBox(height: 8),
+                Text(_error, style: const TextStyle(color: Colors.red)),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _busy ? null : _login,
+                    child: _busy
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Text('Ingresar'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------- Panel ----------
+class HomeScreen extends StatefulWidget {
+  final String jwt;
+  final VoidCallback onLogout;
+  const HomeScreen({super.key, required this.jwt, required this.onLogout});
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<Guest>? _guests;
+  String _error = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final list = await Api.list(widget.jwt);
+    setState(() {
+      _guests = list;
+      _error = list.isEmpty ? 'No se pudieron cargar los invitados' : '';
+    });
+  }
+
+  List<Guest> get _list => _guests ?? const <Guest>[];
+
+  int get _confirmados => _list.where((g) => g.estado == 'confirmado').length;
+  int get _pendientes => _list.where((g) => g.estado == 'pendiente').length;
+  int get _no => _list.where((g) => g.estado == 'no').length;
+  int get _asistentes => _list.where((g) => g.estado == 'confirmado').fold(0, (s, g) => s + g.asistentes);
+  int get _pasesTotal => _list.fold(0, (s, g) => s + g.pases);
+
+  Future<void> _addGuest() async {
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (_) => const _GuestFormDialog(),
+    );
+    if (result != null) {
+      await Api.insert(widget.jwt, result['nombre'], result['pases']);
+      _load();
+    }
+  }
+
+  Future<void> _editGuest(Guest g) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (_) => _GuestEditDialog(guest: g),
+    );
+    if (result == true) {
+      await Api.update(widget.jwt, g);
+      _load();
+    }
+  }
+
+  void _copyLink(Guest g) {
+    Clipboard.setData(ClipboardData(text: g.link));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Link copiado: ${g.nombre}'), duration: const Duration(seconds: 2)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Invitados', style: TextStyle(color: Colors.white)),
+        backgroundColor: navy,
+        actions: [
+          IconButton(icon: const Icon(Icons.logout, color: Colors.white), onPressed: widget.onLogout),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addGuest,
+        backgroundColor: gold,
+        icon: const Icon(Icons.person_add),
+        label: const Text('Agregar', style: TextStyle(color: navyDark)),
+      ),
+      body: _guests == null
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  _StatsCard(
+                    total: _guests!.length,
+                    confirmados: _confirmados,
+                    pendientes: _pendientes,
+                    no: _no,
+                    asistentes: _asistentes,
+                    pasesTotal: _pasesTotal,
+                  ),
+                  if (_error.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(_error, style: const TextStyle(color: Colors.red)),
+                    ),
+                  ..._guests!.map((g) => _GuestTile(
+                        guest: g,
+                        onTap: () => _editGuest(g),
+                        onCopy: () => _copyLink(g),
+                      )),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+class _StatsCard extends StatelessWidget {
+  final int total, confirmados, pendientes, no, asistentes, pasesTotal;
+  const _StatsCard({
+    required this.total,
+    required this.confirmados,
+    required this.pendientes,
+    required this.no,
+    required this.asistentes,
+    required this.pasesTotal,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget stat(String label, String value, Color color) => Expanded(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: gold.withOpacity(0.5)),
+            ),
+            child: Column(
+              children: [
+                Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+                Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+              ],
+            ),
+          ),
+        );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Row(children: [
+              stat('Total', '$total', navy),
+              stat('Conf.', '$confirmados', Colors.green),
+              stat('Pend.', '$pendientes', Colors.orange),
+            ]),
+            const SizedBox(height: 8),
+            Row(children: [
+              stat('No asisten', '$no', Colors.red),
+              stat('Asistentes', '$asistentes', navy),
+              stat('Pases', '$pasesTotal', gold),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GuestTile extends StatelessWidget {
+  final Guest guest;
+  final VoidCallback onTap;
+  final VoidCallback onCopy;
+  const _GuestTile({required this.guest, required this.onTap, required this.onCopy});
+
+  Color get _estadoColor => switch (guest.estado) {
+        'confirmado' => Colors.green,
+        'no' => Colors.red,
+        _ => Colors.orange,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        onTap: onTap,
+        leading: CircleAvatar(
+          backgroundColor: _estadoColor.withOpacity(0.15),
+          child: Text(
+            guest.nombre.isNotEmpty ? guest.nombre[0].toUpperCase() : '?',
+            style: TextStyle(color: _estadoColor, fontWeight: FontWeight.bold),
+          ),
+        ),
+        title: Text(guest.nombre, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text('${guest.pases} pase${guest.pases > 1 ? 's' : ''} · ${guest.asistentes} asistirá${guest.asistentes == 1 ? '' : 'n'}'),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Chip(
+              label: Text(guest.estadoLabel, style: const TextStyle(fontSize: 11, color: Colors.white)),
+              backgroundColor: _estadoColor,
+              visualDensity: VisualDensity.compact,
+            ),
+            IconButton(icon: const Icon(Icons.copy, size: 20), onPressed: onCopy, tooltip: 'Copiar link'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------- Dialogs ----------
+class _GuestFormDialog extends StatefulWidget {
+  const _GuestFormDialog();
+  @override
+  State<_GuestFormDialog> createState() => _GuestFormDialogState();
+}
+
+class _GuestFormDialogState extends State<_GuestFormDialog> {
+  final _name = TextEditingController();
+  int _pases = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Nuevo invitado'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _name,
+            decoration: const InputDecoration(labelText: 'Nombre', border: OutlineInputBorder()),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<int>(
+            initialValue: _pases,
+            decoration: const InputDecoration(labelText: 'Pases', border: OutlineInputBorder()),
+            items: [1, 2, 3, 4].map((p) => DropdownMenuItem(value: p, child: Text('$p pase${p > 1 ? 's' : ''}'))).toList(),
+            onChanged: (v) => setState(() => _pases = v ?? 2),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        FilledButton(
+          onPressed: () {
+            if (_name.text.trim().isEmpty) return;
+            Navigator.pop(context, {'nombre': _name.text.trim(), 'pases': _pases});
+          },
+          child: const Text('Agregar'),
+        ),
+      ],
+    );
+  }
+}
+
+class _GuestEditDialog extends StatefulWidget {
+  final Guest guest;
+  const _GuestEditDialog({required this.guest});
+  @override
+  State<_GuestEditDialog> createState() => _GuestEditDialogState();
+}
+
+class _GuestEditDialogState extends State<_GuestEditDialog> {
+  late String _estado = widget.guest.estado;
+  late int _asistentes = widget.guest.asistentes;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = widget.guest;
+    return AlertDialog(
+      title: Text(g.nombre),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Link: ${g.link}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            initialValue: _estado,
+            decoration: const InputDecoration(labelText: 'Estado', border: OutlineInputBorder()),
+            items: const [
+              DropdownMenuItem(value: 'pendiente', child: Text('Pendiente')),
+              DropdownMenuItem(value: 'confirmado', child: Text('Confirmado')),
+              DropdownMenuItem(value: 'no', child: Text('No asistirá')),
+            ],
+            onChanged: (v) => setState(() => _estado = v ?? 'pendiente'),
+          ),
+          if (_estado == 'confirmado') ...[
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              initialValue: _asistentes.clamp(1, g.pases),
+              decoration: InputDecoration(labelText: 'Asistentes (máx ${g.pases})', border: const OutlineInputBorder()),
+              items: List.generate(g.pases, (i) => i + 1)
+                  .map((n) => DropdownMenuItem(value: n, child: Text('$n')))
+                  .toList(),
+              onChanged: (v) => setState(() => _asistentes = v ?? 1),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () async {
+            final jwt = await SharedPreferences.getInstance().then((p) => p.getString('jwt') ?? '');
+            await Api.delete(jwt, g.id);
+            if (context.mounted) Navigator.pop(context, true);
+          },
+          child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+        ),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Guardar')),
+      ],
+    );
+  }
+}
