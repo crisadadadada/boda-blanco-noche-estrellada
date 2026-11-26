@@ -165,13 +165,15 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   Future<void> _restore() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString('jwt');
-    if (saved != null && await Api.checkToken(saved)) {
-      setState(() { _jwt = saved; _loading = false; });
-    } else {
-      setState(() => _loading = false);
-    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString('jwt');
+      if (saved != null && await Api.checkToken(saved)) {
+        setState(() { _jwt = saved; _loading = false; });
+        return;
+      }
+    } catch (_) {}
+    setState(() => _loading = false);
   }
 
   @override
@@ -208,15 +210,21 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _pass = TextEditingController();
   bool _busy = false;
+  bool _obscure = true;
   String _error = '';
 
   Future<void> _login() async {
     setState(() { _busy = true; _error = ''; });
-    final jwt = await Api.login(_email.text.trim(), _pass.text);
-    if (jwt != null) {
-      widget.onLogin(jwt);
-    } else {
+    try {
+      final jwt = await Api.login(_email.text.trim(), _pass.text)
+          .timeout(const Duration(seconds: 15));
+      if (jwt != null) {
+        widget.onLogin(jwt);
+        return;
+      }
       setState(() { _busy = false; _error = 'Credenciales incorrectas'; });
+    } catch (_) {
+      setState(() { _busy = false; _error = 'Error de conexión, intenta de nuevo'; });
     }
   }
 
@@ -245,8 +253,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _pass,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Contraseña', border: OutlineInputBorder()),
+                  obscureText: _obscure,
+                  decoration: InputDecoration(
+                    labelText: 'Contraseña',
+                    border: const OutlineInputBorder(),
+                    suffixIcon: IconButton(
+                      icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
                   onSubmitted: (_) => _login(),
                 ),
                 const SizedBox(height: 8),
@@ -290,11 +305,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _load() async {
-    final list = await Api.list(widget.jwt);
-    setState(() {
-      _guests = list;
-      _error = list.isEmpty ? 'No se pudieron cargar los invitados' : '';
-    });
+    try {
+      final list = await Api.list(widget.jwt).timeout(const Duration(seconds: 15));
+      setState(() {
+        _guests = list;
+        _error = list.isEmpty ? 'No se pudieron cargar los invitados' : '';
+      });
+    } catch (_) {
+      setState(() {
+        _guests = _guests ?? const <Guest>[];
+        _error = 'Error de conexión';
+      });
+    }
   }
 
   List<Guest> get _list => _guests ?? const <Guest>[];
