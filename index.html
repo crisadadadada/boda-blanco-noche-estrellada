@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invitación de Boda</title>
-    <link rel="stylesheet" href="styles.css?v=31">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=41">
 </head>
 <body>
     <div class="welcome-overlay" id="welcome-overlay" role="button" tabindex="0" aria-label="Toca para comenzar">
@@ -17,7 +20,7 @@
         <p class="wo-title">¡Nos casamos!</p>
         <p class="wo-names">Alexandra <span class="wo-amp">&amp;</span> José</p>
         <img class="wo-icon" src="assets/img/icono-anillos.gif" alt="">
-        <p class="wo-date">26 de Diciembre, 2026 &nbsp;|&nbsp; La Paz - Bolivia</p>
+        <p class="wo-date">Sábado 26 de diciembre, 2026<br>La Paz - Bolivia</p>
         <p class="wo-hint"><span class="wo-note">♪</span> Toca para comenzar</p>
     </div>
     <noscript><style>.welcome-overlay{display:none}</style></noscript>
@@ -25,13 +28,13 @@
     <section class="hero">
         <img src="assets/img/fondo1-video.webp" alt="" class="hero-border" aria-hidden="true">
         <div class="hero-content">
-            <p class="hero-title">Nuestra Boda</p>
+            <p class="family-title">Nuestra Boda</p>
             <h1 class="names">
                 <span class="name-line name-alexandra">Alexandra</span>
                 <span class="name-line name-amp">&amp;</span>
                 <span class="name-line name-jose">José</span>
             </h1>
-            <p class="date">26 de Diciembre, 2026</p>
+            <p class="date">Sábado 26 de diciembre, 2026</p>
             <p class="location">La Paz, Bolivia</p>
         </div>
     </section>
@@ -40,7 +43,7 @@
 
     <section class="quote-section">
         <img class="quote-girasol quote-girasol-left" src="assets/img/girasol-izquierda-01.webp" alt="" aria-hidden="true">
-        <p class="quote-text">«No hay nada más<br>verdaderamente artístico<br>que amar.»<br><span class="quote-author">— Vincent Van Gogh</span></p>
+        <p class="quote-text">«No hay nada más<br>verdaderamente artístico<br>que amar.»<br><span class="quote-author">— Vincent van Gogh</span></p>
         <img class="quote-girasol quote-girasol-right" src="assets/img/girasol-derecha-01.webp" alt="" aria-hidden="true">
     </section>
 
@@ -56,12 +59,12 @@
         <img class="family-star" src="assets/img/estrella2.webp" alt="" aria-hidden="true">
         <img class="family-star" src="assets/img/estrella3.webp" alt="" aria-hidden="true">
         <img class="family-star" src="assets/img/estrella4.webp" alt="" aria-hidden="true">
-        <h2 class="family-title">Nuestra Familia</h2>
+        <p class="family-title">Nuestra Familia</p>
         <p class="callout">Con la bendición de Dios y el amor de nuestros padres, tenemos el honor de invitarles a celebrar nuestra unión.</p>
         <div class="parents">
             <img class="separator" src="assets/img/sep1.png" alt="">
             <div class="parent-group">
-                <h3>Padres de la Novia</h3>
+                <h3>Madre de la Novia</h3>
                 <p class="parent-names">Eva Riqueza Roque</p>
             </div>
             <img class="separator" src="assets/img/sep2.png" alt="">
@@ -134,15 +137,11 @@
             <img class="location-bg" src="assets/img/fond_ubicacion-01.webp" alt="">
 
             <div class="location-content">
-                <h2>DETALLES DEL</h2>
-                <h2>GRAN DIA</h2>
-                <br>
-                <br>
-                <br>
-                
+                <h2>Detalles del</h2>
+                <h2>Gran Día</h2>
                 <p class="location-title">Ceremonia</p>
                 <img class="event-icon" src="assets/img/icono-iglesia.gif" alt="">
-                <p class="location-time">12:45 pm</p>
+                <p class="location-time">12:45 p.m.</p>
                 <p class="location-address">Santuario del Señor de la Sentencia</p>
                 <p class="location-address">Villa Armonía</p>
 
@@ -160,8 +159,8 @@
             <div class="location-content">
                 <p class="reception-title">Recepción</p>
                 <img class="event-icon" src="assets/img/icono-copas.gif" alt="">
-                <p class="reception-note">Después de la ceremonia los esperamos para continuar esta celebración inolvidable en</p>
-                <p class="reception-venue">Salón de Eventos R. Castrillo</p>
+                <p class="reception-note">Después de la ceremonia, los esperamos para continuar nuestra celebración inolvidable en el...</p>
+                <p class="location-address">Salón de Eventos R. Castrillo</p>
                 <p class="reception-zone">Miraflores</p>
                 <button class="btn" data-modal="map-modal-reception" type="button">Ver ubicación</button>
             </div>
@@ -194,8 +193,8 @@
             <img class="rsvp-card-img" src="assets/img/card_asistencia-01.webp" alt="">
             <div class="rsvp-content">
                 <p class="assist-title">Asistencia</p>
-                <p class="assist-note">Favor de confirmar</p>
-                <p class="assist-note">asistencia 15 días antes</p>
+                <p class="assist-note">Se ruega confirmar hasta</p>
+                <p class="assist-note">el 11 de diciembre de 2026</p>
 
                 <button class="btn assist-btn" type="button">Confirmar aquí</button>
             </div>
@@ -208,12 +207,13 @@
     <img class="separator-full" src="assets/img/pinceladas.webp" alt="">
 
     <section class="closing-couple">
+        <p class="family-title">Con todo nuestro amor</p>
         <h2 class="names closing-names">
             <span class="name-line name-alexandra">Alexandra</span>
             <span class="name-line name-amp">&amp;</span>
             <span class="name-line name-jose">José</span>
         </h2>
-        <p class="hero-title closing-kicker">Nuestra Boda</p>
+        
     </section>
 
     <dialog class="map-modal" id="map-modal">
@@ -234,12 +234,13 @@
 
     
 
-    <audio id="bg-music" src="assets/music/Shania%20Twain%20-%20You%20re%20Still%20The%20One.mp3" loop preload="auto"></audio>
+    <audio id="bg-music" src="assets/music/Shania%20Twain%20-%20You%20re%20Still%20The%20One.mp3?v=2" loop preload="auto"></audio>
     <button id="music-toggle" class="music-toggle" type="button" aria-label="Activar música de fondo">♪</button>
 
     <footer>
-        <p>Con todo nuestro amor, Alexandra & José — 2026</p>
-        <p class="footer-legal">© 2026 Derechos reservados</p>
+        
+        <p>2026</p>
+        
 
     </footer>
 
@@ -271,19 +272,57 @@
         (function () {
             var audio = document.getElementById('bg-music');
             var btn = document.getElementById('music-toggle');
+            if (!audio || !btn) { return; }
             audio.volume = 0.5;
 
-            function startMusic() {
-                audio.play().then(function () {
-                    btn.classList.add('is-playing');
-                    btn.setAttribute('aria-label', 'Pausar música');
+            var unlocked = false;
+            var gestureEvents = ['pointerdown', 'keydown', 'touchstart'];
+
+            // El estado visual del botón siempre refleja el estado real del audio,
+            // incluso si la pausa viene de los controles del sistema o del navegador.
+            function syncButton() {
+                var playing = !audio.paused && !audio.ended;
+                btn.classList.toggle('is-playing', playing);
+                btn.setAttribute('aria-label', playing ? 'Pausar música' : 'Reanudar música');
+            }
+
+            ['play', 'playing', 'pause', 'ended'].forEach(function (evt) {
+                audio.addEventListener(evt, syncButton);
+            });
+
+            function unbindUnlock() {
+                gestureEvents.forEach(function (evt) {
+                    document.removeEventListener(evt, unlockMusic);
+                });
+            }
+
+            function playMusic() {
+                var promise = audio.play();
+                if (!promise || !promise.then) {
+                    unlocked = true;
+                    unbindUnlock();
+                    return;
+                }
+                promise.then(function () {
+                    unlocked = true;
+                    unbindUnlock();
                 }).catch(function () {});
             }
+
+            // Si el navegador bloquea el primer intento, se reintenta con el siguiente gesto.
+            function unlockMusic() {
+                if (unlocked) { return; }
+                playMusic();
+            }
+
+            gestureEvents.forEach(function (evt) {
+                document.addEventListener(evt, unlockMusic, { passive: true });
+            });
 
             var overlay = document.getElementById('welcome-overlay');
             function dismissOverlay() {
                 if (!overlay || overlay.classList.contains('hide')) { return; }
-                startMusic();
+                playMusic();
                 overlay.classList.add('hide');
                 setTimeout(function () {
                     overlay.remove();
@@ -295,20 +334,12 @@
                 if (e.key === 'Enter' || e.key === ' ') { dismissOverlay(); }
             });
 
-            ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
-                document.addEventListener(evt, startMusic, { once: true, passive: true });
-            });
-
             btn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 if (audio.paused) {
-                    audio.play();
-                    btn.classList.add('is-playing');
-                    btn.setAttribute('aria-label', 'Pausar música');
+                    playMusic();
                 } else {
                     audio.pause();
-                    btn.classList.remove('is-playing');
-                    btn.setAttribute('aria-label', 'Reanudar música');
                 }
             });
         })();

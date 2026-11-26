@@ -10,7 +10,7 @@ html {
 
 body {
     background-color: white;
-    font-family: 'Georgia', serif;
+    font-family: 'Miracle History', 'Georgia', serif;
     color: #333;
     line-height: 1.6;
     overflow-x: hidden;
@@ -73,9 +73,33 @@ body {
 }
 
 @font-face {
-    font-family: 'Le Jour Script';
-    src: url('assets/fonts/le_jour_script/Le%20Jour%20Script%20Personal%20Use%20Only.otf') format('opentype');
+    font-family: 'Miracle History';
+    src: url('assets/fonts/miracle_history/Miracle%20History.ttf') format('truetype');
     font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Bacalisties';
+    src: url('assets/fonts/bacalisties/Bacalisties.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Australian Mirages';
+    src: url('assets/fonts/australian_mirages/Australian%20Mirages.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Australian Mirages';
+    src: url('assets/fonts/australian_mirages/Australian%20Mirages%20Bold.ttf') format('truetype');
+    font-weight: bold;
     font-style: normal;
     font-display: swap;
 }
@@ -89,16 +113,15 @@ body {
 }
 
 .hero-title {
-    font-family: 'Georgia', serif;
+    font-family: 'Miracle History', 'Bacalisties', 'Australian Mirages', 'Astoria', 'Georgia', serif;
     font-size: 1.3rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    letter-spacing: 0.12em;
     color: #1e2a5a;
     margin-bottom: 1.2rem;
 }
 
 .names {
-    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-family: 'Bacalisties', 'Georgia', serif;
     font-weight: normal;
     display: flex;
     flex-direction: column;
@@ -129,12 +152,12 @@ body {
 }
 
 .hero .date {
-    font-family: 'Georgia', serif;
+    font-family: 'Miracle History', 'Georgia', serif;
     font-size: 1.3rem;
-    letter-spacing: 0.35em;
-    text-transform: uppercase;
+    letter-spacing: 0.12em;
     color: #1e2a5a;
     margin-bottom: 0.5rem;
+    white-space: nowrap;
 }
 
 .hero .location {
@@ -186,8 +209,8 @@ body {
 }
 
 .quote-text {
-    font-family: 'Brithney', 'Georgia', serif;
-    font-size: clamp(2.2rem, 6.5vw, 4rem);
+    font-family: 'Miracle History', 'Astoria', 'Georgia', serif;
+    font-size: clamp(2.7rem, 7.5vw, 4.8rem);
     color: #111;
     text-align: center;
     margin: 0 1rem;
@@ -245,13 +268,6 @@ body {
     }
 }
 
-@font-face {
-    font-family: 'Brithney';
-    src: url('assets/fonts/brithney/Brithney.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
 
 .family {
     position: relative;
@@ -280,7 +296,7 @@ body {
 }
 
 .family-title {
-    font-family: 'Astoria', 'Georgia', serif;
+    font-family: 'Miracle History', 'Australian Mirages', 'Astoria', 'Georgia', serif;
     font-size: clamp(2rem, 5vw, 3.2rem);
     color: #1e2a5a;
     margin-bottom: 1.5rem;
@@ -294,6 +310,7 @@ body {
 }
 
 .callout {
+    font-family: 'Miracle History', 'Astoria', 'Georgia', serif;
     max-width: 620px;
     margin: 0 auto 3.5rem;
     padding: 0 2rem;
@@ -315,17 +332,17 @@ body {
 }
 
 .parent-group h3 {
-    font-size: 1rem;
+    font-family: 'Miracle History', 'Astoria', 'Georgia', serif;
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
     font-weight: 400;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+    letter-spacing: 0.08em;
     color: #1e2a5a;
     margin-bottom: 1rem;
 }
 
 .parent-names {
-    font-family: 'Brithney', 'Georgia', serif;
-    font-size: 4rem;
+    font-family: 'Miracle History', 'Astoria', 'Georgia', serif;
+    font-size: 1.4rem;
     color: #111;
 }
 
@@ -397,7 +414,7 @@ body {
 }
 
 .date-kicker {
-    font-family: 'Astoria', 'Georgia', serif;
+    font-family: 'Miracle History', 'Astoria', 'Georgia', serif;
     font-size: 1.4rem;
     letter-spacing: 0.15em;
     line-height: 1.15;
@@ -405,7 +422,7 @@ body {
 }
 
 .date-value {
-    font-family: 'Astoria', 'Georgia', serif;
+    font-family: 'Miracle History', 'Astoria', 'Georgia', serif;
     font-size: 6.8rem;
     letter-spacing: 0.15em;
     color: #111;
@@ -431,7 +448,7 @@ body {
 }
 
 .countdown-title {
-    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-family: 'Australian Mirages', 'Georgia', serif;
     font-weight: normal;
     font-size: 5rem;
     color: #1e2a5a;
@@ -452,7 +469,7 @@ body {
 }
 
 .count-num {
-    font-family: 'Georgia', serif;
+    font-family: 'Miracle History', 'Georgia', serif;
     font-size: 2.8rem;
     color: #111;
 }
@@ -472,11 +489,16 @@ body {
 }
 
 .details h2 {
-    font-size: 1.8rem;
-    font-weight: 300;
+    font-family: 'Australian Mirages', 'Astoria', 'Georgia', serif;
+    font-size: clamp(3rem, 5.5vw, 3.6rem);
+    font-weight: 700;
     margin-bottom: 0.3rem;
     color: #2c3e50;
     letter-spacing: 0.1em;
+}
+
+.details h2 + h2 {
+    margin-top: -2.9rem;
 }
 
 .location-wrap {
@@ -504,39 +526,39 @@ body {
 }
 
 .location-title {
-    font-family: 'Astoria', 'Georgia', serif;
-    font-size: 2.6rem;
+    font-family: 'Australian Mirages', 'Astoria', 'Georgia', serif;
+    font-size: clamp(2.2rem, 4.2vw, 3rem);
     color: #1e2a5a;
 }
 
 .reception-title {
-    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-family: 'Australian Mirages', 'Astoria', 'Georgia', serif;
     font-weight: normal;
-    font-size: 5rem;
+    font-size: clamp(2.2rem, 4.2vw, 3rem);
     text-align: center;
     color: #1e2a5a;
     margin-top: 0;
 }
 
 .reception-note {
-    font-family: 'Brithney', 'Georgia', serif;
-    font-size: clamp(2.1rem, 5.8vw, 3.1rem);
+    font-family: 'Miracle History', 'Astoria', 'Georgia', serif;
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
     color: #1e2a5a;
-    max-width: 32ch;
+    max-width: 36ch;
     margin: 0 auto;
-    line-height: 1.5;
+    line-height: 1.65;
 }
 
 .reception-venue {
-    font-family: 'Georgia', serif;
+    font-family: 'Miracle History', 'Georgia', serif;
     font-weight: bold;
-    font-size: clamp(1.15rem, 3vw, 1.35rem);
+    font-size: clamp(1.2rem, 2.2vw, 1.4rem);
     color: #111;
 }
 
 .reception-zone {
-    font-family: 'Georgia', serif;
-    font-size: 1.1rem;
+    font-family: 'Miracle History', 'Georgia', serif;
+    font-size: 1.05rem;
     color: #666;
 }
 
@@ -545,7 +567,6 @@ body {
 }
 
 .overlap-sep {
-    aspect-ratio: 2250 / 4000;
     background: #fff;
 }
 
@@ -599,6 +620,28 @@ body {
     z-index: 2;
 }
 
+.details > .location-wrap:first-child .location-content .btn {
+    margin-top: auto;
+}
+
+.details > .location-wrap:first-child .location-content {
+    padding-top: 0.5rem;
+}
+
+.details > .location-wrap:first-child .location-content::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.6) 30%, rgba(255, 255, 255, 0.2) 55%, transparent 75%);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.details > .location-wrap:first-child .location-content > * {
+    position: relative;
+    z-index: 1;
+}
+
 .overlay-girasol {
     position: absolute;
     top: -1%;
@@ -628,18 +671,20 @@ body {
 }
 
 .overlap-sep .location-content {
+    position: relative;
+    inset: auto;
     z-index: 2;
     padding-top: calc(100% * 0.63 + 1rem);
 }
 
 .location-time {
-    font-size: 2.5rem;
+    font-size: clamp(1.9rem, 3.2vw, 2.2rem);
     letter-spacing: 0.2em;
     color: #111;
 }
 
 .location-address {
-    font-size: 1rem;
+    font-size: 1.05rem;
     color: #666;
 }
 
@@ -689,9 +734,9 @@ body {
     transform: translate(-50%, -50%);
     margin: 0;
     white-space: nowrap;
-    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-family: 'Australian Mirages', 'Astoria', 'Georgia', serif;
     font-weight: normal;
-    font-size: clamp(3.5rem, 6vw, 5rem);
+    font-size: clamp(2.2rem, 4.2vw, 3rem);
     color: #1e2a5a;
 }
 
@@ -711,6 +756,7 @@ body {
 }
 
 .formal-label {
+    font-family: 'Miracle History', 'Astoria', 'Georgia', serif;
     font-size: 1.1rem;
     letter-spacing: 0.35em;
     text-transform: uppercase;
@@ -724,7 +770,7 @@ body {
 }
 
 .formal-note {
-    font-size: 0.95rem;
+    font-size: 1.05rem;
     color: #666;
     margin: 0;
 }
@@ -748,7 +794,7 @@ body {
 
 .goodbye-text {
     text-align: center;
-    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-family: 'Australian Mirages', 'Georgia', serif;
     font-style: normal;
     font-size: 2.2rem;
     color: #1e2a5a;
@@ -787,7 +833,7 @@ body {
 }
 
 .closing-message {
-    font-family: 'Astoria', 'Georgia', serif;
+    font-family: 'Miracle History', 'Astoria', 'Georgia', serif;
     font-size: clamp(1.3rem, 3.5vw, 1.7rem);
     color: #1e2a5a;
     margin-top: 1.4rem;
@@ -827,7 +873,7 @@ body {
 }
 
 .assist-title {
-    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-family: 'Australian Mirages', 'Georgia', serif;
     font-size: 4.2rem;
     color: #1e2a5a;
     margin: 0;
@@ -866,6 +912,7 @@ body {
 }
 
 .rsvp h2 {
+    font-family: 'Australian Mirages', 'Astoria', 'Georgia', serif;
     font-size: 2.5rem;
     font-weight: 300;
     margin-bottom: 1rem;
@@ -926,7 +973,7 @@ footer {
     }
 
     .parent-names {
-        font-size: 2.2rem;
+        font-size: 1.25rem;
     }
 
     .date-card {
@@ -976,8 +1023,12 @@ footer {
         margin-left: 0;
     }
 
-    .details h2, .rsvp h2 {
-        font-size: 1.4rem;
+    .details h2 {
+        font-size: 2.9rem;
+    }
+
+    .rsvp h2 {
+        font-size: 1.9rem;
     }
 }
 .music-toggle {
@@ -1102,12 +1153,14 @@ footer {
     width: 5rem;
     height: auto;
     margin-bottom: 1.6rem;
-    animation: wo-in 0.9s ease 0.05s both;
+    mix-blend-mode: screen;
+    filter: brightness(1.2) drop-shadow(0 0 14px rgba(212, 175, 106, 0.8));
+    animation: wo-in 0.9s ease 0.7s both;
 }
 
 .wo-message {
-    font-family: 'Astoria', 'Georgia', serif;
-    font-size: clamp(2rem, 6vw, 3rem);
+    font-family: 'Miracle History', 'Astoria', 'Georgia', serif;
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
     letter-spacing: 0.04em;
     color: #e8e4d8;
     max-width: 36ch;
@@ -1116,15 +1169,26 @@ footer {
 }
 
 .wo-title {
-    font-family: 'Astoria', 'Georgia', serif;
-    font-size: clamp(2.2rem, 7vw, 4rem);
-    color: #d4af6a;
+    font-family: 'Australian Mirages', 'Georgia', serif;
+    font-size: clamp(2.8rem, 9vw, 5.5rem);
+    background: linear-gradient(110deg, #b8860b 20%, #ffd700 40%, #fffef0 50%, #ffd700 60%, #b8860b 80%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 30px rgba(255, 215, 0, 0.55), 0 2px 14px rgba(0, 0, 0, 0.9);
     margin-bottom: 0.8rem;
-    animation: wo-in 0.9s ease 0.4s both;
+    animation: wo-in 0.9s ease 0.4s both, wo-shine 3.8s linear 1.5s infinite;
+}
+
+@keyframes wo-shine {
+    to {
+        background-position: 200% 0;
+    }
 }
 
 .wo-names {
-    font-family: 'Le Jour Script', 'Georgia', serif;
+    font-family: 'Bacalisties', 'Georgia', serif;
     font-size: clamp(2.6rem, 8vw, 4.5rem);
     color: #f5f0e6;
     margin-bottom: 0.8rem;
@@ -1137,17 +1201,16 @@ footer {
 }
 
 .wo-date {
-    font-family: 'Georgia', serif;
+    font-family: 'Miracle History', 'Georgia', serif;
     font-size: 1.1rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+    letter-spacing: 0.12em;
     color: #c9cede;
     margin-bottom: 3rem;
     animation: wo-in 0.9s ease 0.8s both;
 }
 
 .wo-hint {
-    font-family: 'Georgia', serif;
+    font-family: 'Miracle History', 'Georgia', serif;
     font-size: 1rem;
     letter-spacing: 0.15em;
     color: #f5f0e6;
@@ -1237,7 +1300,6 @@ footer {
 }
 
 .wo-message,
-.wo-title,
 .wo-names,
 .wo-date,
 .wo-hint {
