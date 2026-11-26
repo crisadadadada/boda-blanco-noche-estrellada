@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=41">
+    <link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
     <div class="welcome-overlay" id="welcome-overlay" role="button" tabindex="0" aria-label="Toca para comenzar">
@@ -540,17 +540,32 @@
             function renderCount() {
                 var wrap = document.getElementById('guest-count');
                 wrap.innerHTML = '';
-                for (var i = 1; i <= guest.pases; i++) {
-                    var b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'guest-num' + (i === selected ? ' active' : '');
-                    b.textContent = i;
-                    b.addEventListener('click', function () {
-                        selected = parseInt(this.textContent, 10);
-                        renderCount();
-                    });
-                    wrap.appendChild(b);
-                }
+
+                var minus = document.createElement('button');
+                minus.type = 'button';
+                minus.className = 'guest-step';
+                minus.textContent = '−';
+                minus.disabled = selected <= 1;
+                minus.addEventListener('click', function () {
+                    if (selected > 1) { selected--; renderCount(); }
+                });
+
+                var num = document.createElement('span');
+                num.className = 'guest-step-num';
+                num.textContent = selected;
+
+                var plus = document.createElement('button');
+                plus.type = 'button';
+                plus.className = 'guest-step';
+                plus.textContent = '+';
+                plus.disabled = selected >= guest.pases;
+                plus.addEventListener('click', function () {
+                    if (selected < guest.pases) { selected++; renderCount(); }
+                });
+
+                wrap.appendChild(minus);
+                wrap.appendChild(num);
+                wrap.appendChild(plus);
             }
 
             function showStatus(msg, ok) {
