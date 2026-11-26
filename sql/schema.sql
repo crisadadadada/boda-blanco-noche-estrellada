@@ -22,6 +22,10 @@ create policy "admin full access" on invitados
     for all to authenticated
     using (true) with check (true);
 
+-- Permisos de tabla para el rol authenticated (el SQL Editor no los concede solo)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.invitados to authenticated;
+
 -- ---------- Funciones públicas (seguras, solo devuelven 1 invitado) ----------
 
 create or replace function get_invitado(p_token text)
