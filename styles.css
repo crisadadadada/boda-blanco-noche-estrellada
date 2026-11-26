@@ -476,8 +476,7 @@ body {
 
 .count-label {
     font-size: 0.8rem;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
+    letter-spacing: 0.15em;
     color: #1e2a5a;
 }
 
@@ -527,14 +526,14 @@ body {
 
 .location-title {
     font-family: 'Australian Mirages', 'Astoria', 'Georgia', serif;
-    font-size: clamp(2.2rem, 4.2vw, 3rem);
+    font-size: clamp(3.2rem, 4.2vw, 3rem);
     color: #1e2a5a;
 }
 
 .reception-title {
     font-family: 'Australian Mirages', 'Astoria', 'Georgia', serif;
     font-weight: normal;
-    font-size: clamp(2.2rem, 4.2vw, 3rem);
+    font-size: clamp(3.2rem, 4.2vw, 3rem);
     text-align: center;
     color: #1e2a5a;
     margin-top: 0;
@@ -684,7 +683,7 @@ body {
 }
 
 .location-address {
-    font-size: 1.05rem;
+    font-size: 1.35rem;
     color: #666;
 }
 
@@ -1005,7 +1004,7 @@ footer {
     }
 
     .count-label {
-        font-size: 0.65rem;
+        font-size: 0.75rem;
     }
 
     .location-wrap {
