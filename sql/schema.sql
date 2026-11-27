@@ -69,12 +69,19 @@ begin
     end if;
 
     update invitados
-    set estado = p_estado, asistentes = p_asistentes
+    set estado = p_estado,
+        asistentes = p_asistentes,
+        respondido_at = now()
     where token = p_token;
 
     return jsonb_build_object('ok', true);
 end;
 $$;
+
+-- ---------- Fecha de respuesta del invitado ----------
+-- Solo la llena confirmar_asistencia (el RSVP del invitado).
+-- Las ediciones manuales del panel NO la modifican.
+alter table invitados add column if not exists respondido_at timestamptz;
 
 -- ---------- Datos iniciales (20 invitados del Excel) ----------
 

@@ -143,6 +143,16 @@
         button.small { padding: 0.35rem 0.8rem; font-size: 0.85rem; font-weight: 600; }
         .login-card { max-width: 380px; margin: 4rem auto; }
         .login-card input { width: 100%; margin-bottom: 0.8rem; }
+        .pass-wrap { position: relative; margin-bottom: 0.8rem; }
+        .pass-wrap input { width: 100%; margin-bottom: 0; padding-right: 2.6rem; }
+        .pass-eye {
+            position: absolute; right: 0.4rem; top: 50%;
+            transform: translateY(-50%);
+            background: none; color: #999; font-size: 1.05rem;
+            padding: 0.3rem 0.5rem;
+        }
+        .pass-eye:hover { color: #1e2a5a; }
+        .pass-eye.off { opacity: 0.4; }
         .msg { text-align: center; color: #a33; min-height: 1.2em; font-size: 0.9rem; }
         .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
         .hidden { display: none !important; }
@@ -158,7 +168,10 @@
         <!-- LOGIN -->
         <div class="card login-card" id="login-card">
             <input type="email" id="email" placeholder="Email" autocomplete="username">
-            <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password">
+            <div class="pass-wrap">
+                <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password">
+                <button type="button" class="pass-eye" id="pass-eye" aria-label="Mostrar contraseña"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
             <button id="login-btn" style="width:100%">Ingresar</button>
         </div>
 
@@ -239,6 +252,10 @@
                 <label>Link de invitación</label>
                 <div class="link-box" id="m-link"></div>
             </div>
+            <div class="field">
+                <label>Respondió</label>
+                <div class="link-box" id="m-respondio" style="color:#1e2a5a;font-weight:600">—</div>
+            </div>
             <div class="modal-actions">
                 <button id="m-copy">Copiar link</button>
                 <button class="wa" id="m-whatsapp">WhatsApp</button>
@@ -285,6 +302,15 @@
 
             function estadoLabel(e) {
                 return e === 'confirmado' ? 'Confirmado' : e === 'no' ? 'No asistirá' : 'Pendiente';
+            }
+
+            function formatFecha(iso) {
+                if (!iso) { return '—'; }
+                var d = new Date(iso);
+                return d.toLocaleString('es-BO', {
+                    day: 'numeric', month: 'short', year: 'numeric',
+                    hour: 'numeric', minute: '2-digit'
+                });
             }
 
             function escapeHtml(s) {
@@ -344,6 +370,7 @@
                 document.getElementById('m-asistentes').value = g.asistentes;
                 document.getElementById('m-asistentes').max = String(g.pases);
                 document.getElementById('m-link').textContent = guestLink(g.token);
+                document.getElementById('m-respondio').textContent = formatFecha(g.respondido_at);
                 document.getElementById('m-copy-ok').textContent = '';
                 document.getElementById('modal').classList.remove('hidden');
             }
@@ -392,6 +419,14 @@
 
             document.getElementById('password').addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') { document.getElementById('login-btn').click(); }
+            });
+
+            var passEyeBtn = document.getElementById('pass-eye');
+            passEyeBtn.addEventListener('click', function () {
+                var input = document.getElementById('password');
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                this.classList.toggle('off', !show);
             });
 
             // ---------- PANEL EVENTS ----------

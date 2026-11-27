@@ -87,6 +87,8 @@ class Api {
       Uri.parse('$supabaseUrl/rest/v1/invitados?id=eq.${g.id}'),
       headers: headers(jwt),
       body: jsonEncode({
+        'nombre': g.nombre,
+        'pases': g.pases,
         'estado': g.estado,
         'asistentes': g.estado == 'no' ? 0 : g.asistentes,
       }),
@@ -114,9 +116,10 @@ class Api {
 // ---------- Modelo ----------
 class Guest {
   final String id;
-  final String nombre;
-  final int pases;
+  String nombre;
+  int pases;
   final String token;
+  final String? respondidoAt;
   String estado;
   int asistentes;
 
@@ -127,6 +130,7 @@ class Guest {
     required this.token,
     required this.estado,
     required this.asistentes,
+    this.respondidoAt,
   });
 
   factory Guest.fromJson(Map<String, dynamic> j) => Guest(
@@ -136,9 +140,24 @@ class Guest {
         token: j['token'],
         estado: j['estado'] ?? 'pendiente',
         asistentes: j['asistentes'] ?? 0,
+        respondidoAt: j['respondido_at'],
       );
 
   String get link => '$siteUrl?i=$token';
+
+  String? get respondioLabel {
+    final iso = respondidoAt;
+    if (iso == null) return null;
+    try {
+      final d = DateTime.parse(iso).toLocal();
+      const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      final h = d.hour.toString().padLeft(2, '0');
+      final m = d.minute.toString().padLeft(2, '0');
+      return '${d.day} ${meses[d.month - 1]} ${d.year}, $h:$m';
+    } catch (_) {
+      return null;
+    }
+  }
 
   String get estadoLabel => switch (estado) {
         'confirmado' => 'Confirmado',
@@ -558,7 +577,14 @@ class _GuestTile extends StatelessWidget {
           ),
         ),
         title: Text(guest.nombre, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text('${guest.pases} pase${guest.pases > 1 ? 's' : ''} · ${guest.asistentes} asistirá${guest.asistentes == 1 ? '' : 'n'}'),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${guest.pases} pase${guest.pases > 1 ? 's' : ''} · ${guest.asistentes} asistirá${guest.asistentes == 1 ? '' : 'n'}'),
+            if (guest.respondioLabel != null)
+              Text('Respondió: ${guest.respondioLabel}', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          ],
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -629,42 +655,64 @@ class _GuestEditDialog extends StatefulWidget {
 }
 
 class _GuestEditDialogState extends State<_GuestEditDialog> {
+  late final TextEditingController _nombre =
+      TextEditingController(text: widget.guest.nombre);
   late String _estado = widget.guest.estado;
+  late int _pases = widget.guest.pases;
   late int _asistentes = widget.guest.asistentes;
 
   @override
   Widget build(BuildContext context) {
     final g = widget.guest;
     return AlertDialog(
-      title: Text(g.nombre),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Link: ${g.link}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            initialValue: _estado,
-            decoration: const InputDecoration(labelText: 'Estado', border: OutlineInputBorder()),
-            items: const [
-              DropdownMenuItem(value: 'pendiente', child: Text('Pendiente')),
-              DropdownMenuItem(value: 'confirmado', child: Text('Confirmado')),
-              DropdownMenuItem(value: 'no', child: Text('No asistirá')),
-            ],
-            onChanged: (v) => setState(() => _estado = v ?? 'pendiente'),
-          ),
-          if (_estado == 'confirmado') ...[
+      title: const Text('Editar invitado'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Link: ${g.link}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _nombre,
+              decoration: const InputDecoration(labelText: 'Nombre', border: OutlineInputBorder()),
+            ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
-              initialValue: _asistentes.clamp(1, g.pases),
-              decoration: InputDecoration(labelText: 'Asistentes (máx ${g.pases})', border: const OutlineInputBorder()),
-              items: List.generate(g.pases, (i) => i + 1)
-                  .map((n) => DropdownMenuItem(value: n, child: Text('$n')))
+              initialValue: _pases,
+              decoration: const InputDecoration(labelText: 'Pases disponibles', border: OutlineInputBorder()),
+              items: [1, 2, 3, 4]
+                  .map((p) => DropdownMenuItem(value: p, child: Text('$p pase${p > 1 ? 's' : ''}')))
                   .toList(),
-              onChanged: (v) => setState(() => _asistentes = v ?? 1),
+              onChanged: (v) => setState(() {
+                _pases = v ?? 1;
+                if (_asistentes > _pases) _asistentes = _pases;
+              }),
             ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _estado,
+              decoration: const InputDecoration(labelText: 'Estado', border: OutlineInputBorder()),
+              items: const [
+                DropdownMenuItem(value: 'pendiente', child: Text('Pendiente')),
+                DropdownMenuItem(value: 'confirmado', child: Text('Confirmado')),
+                DropdownMenuItem(value: 'no', child: Text('No asistirá')),
+              ],
+              onChanged: (v) => setState(() => _estado = v ?? 'pendiente'),
+            ),
+            if (_estado == 'confirmado') ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<int>(
+                initialValue: _asistentes.clamp(1, _pases),
+                decoration: InputDecoration(labelText: 'Asistentes (máx $_pases)', border: const OutlineInputBorder()),
+                items: List.generate(_pases, (i) => i + 1)
+                    .map((n) => DropdownMenuItem(value: n, child: Text('$n')))
+                    .toList(),
+                onChanged: (v) => setState(() => _asistentes = v ?? 1),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
       actions: [
         TextButton(
@@ -676,7 +724,17 @@ class _GuestEditDialogState extends State<_GuestEditDialog> {
           child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
         ),
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Guardar')),
+        FilledButton(
+          onPressed: () {
+            final nombre = _nombre.text.trim();
+            if (nombre.isNotEmpty) g.nombre = nombre;
+            g.pases = _pases;
+            g.estado = _estado;
+            g.asistentes = _estado == 'no' ? 0 : _asistentes.clamp(1, _pases);
+            Navigator.pop(context, true);
+          },
+          child: const Text('Guardar'),
+        ),
       ],
     );
   }
