@@ -24,7 +24,7 @@ class BodaApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: navy, primary: navy),
         useMaterial3: true,
-        fontFamily: 'serif',
+        scaffoldBackgroundColor: const Color(0xFFF6F4EE),
       ),
       home: const AuthGate(),
     );
@@ -231,7 +231,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: navyDark,
+      backgroundColor: const Color(0xFFF6F4EE),
       body: Center(
         child: Card(
           margin: const EdgeInsets.all(24),
@@ -393,18 +393,23 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Invitados', style: TextStyle(color: Colors.white)),
-        backgroundColor: navy,
+        backgroundColor: const Color(0xFFF6F4EE),
+        foregroundColor: navy,
+        elevation: 0,
+        centerTitle: true,
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            Text('Panel de Invitados',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: navy)),
+            Text('Alexandra & José — 26 de diciembre de 2026',
+                style: TextStyle(fontSize: 11, color: Colors.grey)),
+          ],
+        ),
         actions: [
-          IconButton(icon: const Icon(Icons.ios_share, color: Colors.white), onPressed: _export, tooltip: 'Exportar confirmados'),
-          IconButton(icon: const Icon(Icons.logout, color: Colors.white), onPressed: widget.onLogout),
+          IconButton(icon: const Icon(Icons.ios_share, color: navy), onPressed: _export, tooltip: 'Exportar confirmados'),
+          IconButton(icon: const Icon(Icons.logout, color: navy), onPressed: widget.onLogout),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addGuest,
-        backgroundColor: gold,
-        icon: const Icon(Icons.person_add),
-        label: const Text('Agregar', style: TextStyle(color: navyDark)),
       ),
       body: _guests == null
           ? const Center(child: CircularProgressIndicator())
@@ -426,6 +431,33 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.all(8),
                       child: Text(_error, style: const TextStyle(color: Colors.red)),
                     ),
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: gold.withOpacity(0.4)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      child: Row(
+                        children: [
+                          const Text('Invitados',
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: navy)),
+                          const Spacer(),
+                          FilledButton.icon(
+                            onPressed: _addGuest,
+                            icon: const Icon(Icons.person_add, size: 18),
+                            label: const Text('Agregar nuevo invitado'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: gold,
+                              foregroundColor: navyDark,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   ..._guests!.map((g) => _GuestTile(
                         guest: g,
                         onTap: () => _editGuest(g),
@@ -510,6 +542,12 @@ class _GuestTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: gold.withOpacity(0.4)),
+      ),
       child: ListTile(
         onTap: onTap,
         leading: CircleAvatar(
