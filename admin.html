@@ -380,11 +380,24 @@
                 currentId = null;
             }
 
+            function apiError(data, fallback) {
+                if (data && data.message) { return data.message + (data.code ? ' (' + data.code + ')' : ''); }
+                return fallback;
+            }
+
             function loadGuests() {
                 return fetch(SB + '/rest/v1/invitados?select=*&order=nombre', { headers: headers(token) })
-                    .then(function (r) { return r.json(); })
+                    .then(function (r) {
+                        if (r.status === 401 || r.status === 403) {
+                            sessionStorage.removeItem('admin_jwt');
+                            location.reload();
+                            return null;
+                        }
+                        return r.json();
+                    })
                     .then(function (data) {
-                        if (!Array.isArray(data)) { msg('Error cargando invitados'); return; }
+                        if (data === null) { return; }
+                        if (!Array.isArray(data)) { msg('Error cargando invitados: ' + apiError(data, 'respuesta inesperada')); return; }
                         guests = data;
                         renderStats();
                         renderCards();
@@ -481,7 +494,9 @@
                     method: 'POST',
                     headers: headers(token),
                     body: JSON.stringify({ nombre: nombre, pases: pases, token: genToken() })
-                }).then(function (r) { return r.json(); }).then(function () {
+                }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+                .then(function (res) {
+                    if (!res.ok) { msg('Error al agregar: ' + apiError(res.data, 'falló')); return; }
                     addModal.classList.add('hidden');
                     msg('');
                     loadGuests();
@@ -535,7 +550,11 @@
                     method: 'PATCH',
                     headers: headers(token),
                     body: JSON.stringify(body)
-                }).then(function () { loadGuests(); closeModal(); });
+                }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+                .then(function (res) {
+                    if (!res.ok) { msg('Error al guardar: ' + apiError(res.data, 'falló')); return; }
+                    loadGuests(); closeModal();
+                });
             });
 
             document.getElementById('m-delete').addEventListener('click', function () {
@@ -545,7 +564,10 @@
                 fetch(SB + '/rest/v1/invitados?id=eq.' + currentId, {
                     method: 'DELETE',
                     headers: headers(token)
-                }).then(function () { loadGuests(); closeModal(); });
+                }).then(function (r) {
+                    if (!r.ok) { return r.json().then(function (d) { msg('Error al eliminar: ' + apiError(d, 'falló')); }); }
+                    loadGuests(); closeModal();
+                });
             });
 
             // ---------- INIT ----------

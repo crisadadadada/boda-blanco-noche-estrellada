@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -71,7 +72,7 @@ class Api {
   }
 
   static Future<void> insert(String jwt, String nombre, int pases) async {
-    await http.post(
+    final res = await http.post(
       Uri.parse('$supabaseUrl/rest/v1/invitados'),
       headers: headers(jwt),
       body: jsonEncode({
@@ -80,10 +81,13 @@ class Api {
         'token': _genToken(),
       }),
     );
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('Error ${res.statusCode}: ${res.body}');
+    }
   }
 
   static Future<void> update(String jwt, Guest g) async {
-    await http.patch(
+    final res = await http.patch(
       Uri.parse('$supabaseUrl/rest/v1/invitados?id=eq.${g.id}'),
       headers: headers(jwt),
       body: jsonEncode({
@@ -93,23 +97,25 @@ class Api {
         'asistentes': g.estado == 'no' ? 0 : g.asistentes,
       }),
     );
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('Error ${res.statusCode}: ${res.body}');
+    }
   }
 
   static Future<void> delete(String jwt, String id) async {
-    await http.delete(
+    final res = await http.delete(
       Uri.parse('$supabaseUrl/rest/v1/invitados?id=eq.$id'),
       headers: headers(jwt),
     );
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('Error ${res.statusCode}: ${res.body}');
+    }
   }
 
   static String _genToken() {
     const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
-    final r = DateTime.now().microsecondsSinceEpoch;
-    var out = '';
-    for (var i = 0; i < 6; i++) {
-      out += chars[(r + i * 7) % chars.length];
-    }
-    return out;
+    final r = Random.secure();
+    return List.generate(6, (_) => chars[r.nextInt(chars.length)]).join();
   }
 }
 
@@ -346,14 +352,24 @@ class _HomeScreenState extends State<HomeScreen> {
   int get _asistentes => _list.where((g) => g.estado == 'confirmado').fold(0, (s, g) => s + g.asistentes);
   int get _pasesTotal => _list.fold(0, (s, g) => s + g.pases);
 
+  void _showError(Object e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Error: $e'), duration: const Duration(seconds: 4)),
+    );
+  }
+
   Future<void> _addGuest() async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (_) => const _GuestFormDialog(),
     );
     if (result != null) {
-      await Api.insert(widget.jwt, result['nombre'], result['pases']);
-      _load();
+      try {
+        await Api.insert(widget.jwt, result['nombre'], result['pases']);
+        _load();
+      } catch (e) {
+        _showError(e);
+      }
     }
   }
 
@@ -363,8 +379,12 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (_) => _GuestEditDialog(guest: g),
     );
     if (result == true) {
-      await Api.update(widget.jwt, g);
-      _load();
+      try {
+        await Api.update(widget.jwt, g);
+        _load();
+      } catch (e) {
+        _showError(e);
+      }
     }
   }
 
@@ -718,8 +738,16 @@ class _GuestEditDialogState extends State<_GuestEditDialog> {
         TextButton(
           onPressed: () async {
             final jwt = await SharedPreferences.getInstance().then((p) => p.getString('jwt') ?? '');
-            await Api.delete(jwt, g.id);
-            if (context.mounted) Navigator.pop(context, true);
+            try {
+              await Api.delete(jwt, g.id);
+              if (context.mounted) Navigator.pop(context, true);
+            } catch (e) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Error al eliminar: $e'), duration: const Duration(seconds: 4)),
+                );
+              }
+            }
           },
           child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
         ),
