@@ -34,79 +34,137 @@ class BodaApp extends StatelessWidget {
 
 // ---------- API ----------
 class Api {
-  static Map<String, String> headers(String jwt) => {
+  static String? jwt;
+  static String? refreshToken;
+
+  static Map<String, String> headers(String t) => {
         'apikey': supabaseAnonKey,
-        'Authorization': 'Bearer $jwt',
+        'Authorization': 'Bearer $t',
         'Content-Type': 'application/json',
       };
 
-  static Future<String?> login(String email, String pass) async {
-    final res = await http.post(
-      Uri.parse('$supabaseUrl/auth/v1/token?grant_type=password'),
-      headers: {'apikey': supabaseAnonKey, 'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': pass}),
-    );
-    if (res.statusCode == 200) {
-      return jsonDecode(res.body)['access_token'] as String?;
-    }
-    return null;
+  static Future<void> _persist() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('jwt', jwt ?? '');
+    if (refreshToken != null) await p.setString('refresh', refreshToken!);
   }
 
-  static Future<bool> checkToken(String jwt) async {
-    final res = await http.get(
-      Uri.parse('$supabaseUrl/auth/v1/user'),
-      headers: {'apikey': supabaseAnonKey, 'Authorization': 'Bearer $jwt'},
-    );
+  static Future<bool> _refresh() async {
+    if (refreshToken == null) return false;
+    try {
+      final res = await http.post(
+        Uri.parse('$supabaseUrl/auth/v1/token?grant_type=refresh_token'),
+        headers: {'apikey': supabaseAnonKey, 'Content-Type': 'application/json'},
+        body: jsonEncode({'refresh_token': refreshToken}),
+      ).timeout(const Duration(seconds: 15));
+      if (res.statusCode == 200) {
+        final d = jsonDecode(res.body);
+        jwt = d['access_token'] as String?;
+        refreshToken = d['refresh_token'] as String?;
+        await _persist();
+        return jwt != null;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  // Ejecuta un request; si el token expiró (401) lo renueva y reintenta una vez
+  static Future<http.Response> _req(Future<http.Response> Function(String t) make) async {
+    var res = await make(jwt ?? '');
+    if (res.statusCode == 401 && await _refresh()) {
+      res = await make(jwt ?? '');
+    }
+    return res;
+  }
+
+  static Future<bool> login(String email, String pass) async {
+    try {
+      final res = await http.post(
+        Uri.parse('$supabaseUrl/auth/v1/token?grant_type=password'),
+        headers: {'apikey': supabaseAnonKey, 'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email, 'password': pass}),
+      ).timeout(const Duration(seconds: 15));
+      if (res.statusCode == 200) {
+        final d = jsonDecode(res.body);
+        jwt = d['access_token'] as String?;
+        refreshToken = d['refresh_token'] as String?;
+        await _persist();
+        return jwt != null;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  static Future<http.Response> _authUser() => http.get(
+        Uri.parse('$supabaseUrl/auth/v1/user'),
+        headers: {'apikey': supabaseAnonKey, 'Authorization': 'Bearer ${jwt ?? ''}'},
+      );
+
+  static Future<bool> checkToken(String savedJwt, String? savedRefresh) async {
+    jwt = savedJwt;
+    refreshToken = savedRefresh;
+    var res = await _authUser();
+    if (res.statusCode == 401 && await _refresh()) {
+      res = await _authUser();
+    }
     return res.statusCode == 200;
   }
 
-  static Future<List<Guest>> list(String jwt) async {
-    final res = await http.get(
-      Uri.parse('$supabaseUrl/rest/v1/invitados?select=*&order=nombre'),
-      headers: headers(jwt),
-    );
+  static Future<void> clearSession() async {
+    jwt = null;
+    refreshToken = null;
+    final p = await SharedPreferences.getInstance();
+    await p.remove('jwt');
+    await p.remove('refresh');
+  }
+
+  static Future<List<Guest>> list() async {
+    final res = await _req((t) => http.get(
+          Uri.parse('$supabaseUrl/rest/v1/invitados?select=*&order=nombre'),
+          headers: headers(t),
+        ));
     if (res.statusCode != 200) return [];
     return (jsonDecode(res.body) as List)
         .map((e) => Guest.fromJson(e))
         .toList();
   }
 
-  static Future<void> insert(String jwt, String nombre, int pases) async {
-    final res = await http.post(
-      Uri.parse('$supabaseUrl/rest/v1/invitados'),
-      headers: headers(jwt),
-      body: jsonEncode({
-        'nombre': nombre,
-        'pases': pases,
-        'token': _genToken(),
-      }),
-    );
+  static Future<void> insert(String nombre, int pases) async {
+    final res = await _req((t) => http.post(
+          Uri.parse('$supabaseUrl/rest/v1/invitados'),
+          headers: headers(t),
+          body: jsonEncode({
+            'nombre': nombre,
+            'pases': pases,
+            'token': _genToken(),
+          }),
+        ));
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw Exception('Error ${res.statusCode}: ${res.body}');
     }
   }
 
-  static Future<void> update(String jwt, Guest g) async {
-    final res = await http.patch(
-      Uri.parse('$supabaseUrl/rest/v1/invitados?id=eq.${g.id}'),
-      headers: headers(jwt),
-      body: jsonEncode({
-        'nombre': g.nombre,
-        'pases': g.pases,
-        'estado': g.estado,
-        'asistentes': g.estado == 'no' ? 0 : g.asistentes,
-      }),
-    );
+  static Future<void> update(Guest g) async {
+    final res = await _req((t) => http.patch(
+          Uri.parse('$supabaseUrl/rest/v1/invitados?id=eq.${g.id}'),
+          headers: headers(t),
+          body: jsonEncode({
+            'nombre': g.nombre,
+            'pases': g.pases,
+            'estado': g.estado,
+            'asistentes': g.estado == 'no' ? 0 : g.asistentes,
+          }),
+        ));
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw Exception('Error ${res.statusCode}: ${res.body}');
     }
   }
 
-  static Future<void> delete(String jwt, String id) async {
-    final res = await http.delete(
-      Uri.parse('$supabaseUrl/rest/v1/invitados?id=eq.$id'),
-      headers: headers(jwt),
-    );
+  static Future<void> delete(String id) async {
+    final res = await _req((t) => http.delete(
+          Uri.parse('$supabaseUrl/rest/v1/invitados?id=eq.$id'),
+          headers: headers(t),
+        ));
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw Exception('Error ${res.statusCode}: ${res.body}');
     }
@@ -193,8 +251,9 @@ class _AuthGateState extends State<AuthGate> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getString('jwt');
-      if (saved != null && await Api.checkToken(saved)) {
-        setState(() { _jwt = saved; _loading = false; });
+      final refresh = prefs.getString('refresh');
+      if (saved != null && await Api.checkToken(saved, refresh)) {
+        setState(() { _jwt = Api.jwt; _loading = false; });
         return;
       }
     } catch (_) {}
@@ -207,17 +266,13 @@ class _AuthGateState extends State<AuthGate> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_jwt == null) {
-      return LoginScreen(onLogin: (jwt) async {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('jwt', jwt);
-        setState(() => _jwt = jwt);
+      return LoginScreen(onLogin: () {
+        setState(() => _jwt = Api.jwt);
       });
     }
     return HomeScreen(
-      jwt: _jwt!,
       onLogout: () async {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.remove('jwt');
+        await Api.clearSession();
         setState(() => _jwt = null);
       },
     );
@@ -225,7 +280,7 @@ class _AuthGateState extends State<AuthGate> {
 }
 
 class LoginScreen extends StatefulWidget {
-  final void Function(String jwt) onLogin;
+  final VoidCallback onLogin;
   const LoginScreen({super.key, required this.onLogin});
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -241,10 +296,9 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _login() async {
     setState(() { _busy = true; _error = ''; });
     try {
-      final jwt = await Api.login(_email.text.trim(), _pass.text)
-          .timeout(const Duration(seconds: 15));
-      if (jwt != null) {
-        widget.onLogin(jwt);
+      final ok = await Api.login(_email.text.trim(), _pass.text);
+      if (ok) {
+        widget.onLogin();
         return;
       }
       setState(() { _busy = false; _error = 'Credenciales incorrectas'; });
@@ -312,9 +366,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
 // ---------- Panel ----------
 class HomeScreen extends StatefulWidget {
-  final String jwt;
   final VoidCallback onLogout;
-  const HomeScreen({super.key, required this.jwt, required this.onLogout});
+  const HomeScreen({super.key, required this.onLogout});
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -331,7 +384,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _load() async {
     try {
-      final list = await Api.list(widget.jwt).timeout(const Duration(seconds: 15));
+      final list = await Api.list().timeout(const Duration(seconds: 15));
       setState(() {
         _guests = list;
         _error = list.isEmpty ? 'No se pudieron cargar los invitados' : '';
@@ -365,7 +418,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     if (result != null) {
       try {
-        await Api.insert(widget.jwt, result['nombre'], result['pases']);
+        await Api.insert(result['nombre'], result['pases']);
         _load();
       } catch (e) {
         _showError(e);
@@ -380,7 +433,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     if (result == true) {
       try {
-        await Api.update(widget.jwt, g);
+        await Api.update(g);
         _load();
       } catch (e) {
         _showError(e);
@@ -737,9 +790,8 @@ class _GuestEditDialogState extends State<_GuestEditDialog> {
       actions: [
         TextButton(
           onPressed: () async {
-            final jwt = await SharedPreferences.getInstance().then((p) => p.getString('jwt') ?? '');
             try {
-              await Api.delete(jwt, g.id);
+              await Api.delete(g.id);
               if (context.mounted) Navigator.pop(context, true);
             } catch (e) {
               if (context.mounted) {

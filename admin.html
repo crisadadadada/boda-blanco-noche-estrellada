@@ -276,10 +276,56 @@
             var SB = SUPABASE_URL;
             var KEY = SUPABASE_ANON_KEY;
             var token = sessionStorage.getItem('admin_jwt');
+            var refreshToken = sessionStorage.getItem('admin_refresh');
             var guests = [];
             var currentId = null;
 
             function msg(t) { document.getElementById('global-msg').textContent = t || ''; }
+
+            function saveSession(jwt, refresh) {
+                token = jwt;
+                sessionStorage.setItem('admin_jwt', jwt);
+                if (refresh) {
+                    refreshToken = refresh;
+                    sessionStorage.setItem('admin_refresh', refresh);
+                }
+            }
+
+            function clearSession() {
+                sessionStorage.removeItem('admin_jwt');
+                sessionStorage.removeItem('admin_refresh');
+                token = null;
+                refreshToken = null;
+            }
+
+            function tryRefresh() {
+                if (!refreshToken) { return Promise.resolve(false); }
+                return fetch(SB + '/auth/v1/token?grant_type=refresh_token', {
+                    method: 'POST',
+                    headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ refresh_token: refreshToken })
+                }).then(function (r) { return r.json(); }).then(function (data) {
+                    if (data.access_token) {
+                        saveSession(data.access_token, data.refresh_token);
+                        return true;
+                    }
+                    return false;
+                }).catch(function () { return false; });
+            }
+
+            // fetch con JWT; si expiró (401) renueva la sesión y reintenta una vez
+            function api(url, opts) {
+                opts = opts || {};
+                opts.headers = headers(token);
+                return fetch(url, opts).then(function (r) {
+                    if (r.status !== 401) { return r; }
+                    return tryRefresh().then(function (ok) {
+                        if (!ok) { clearSession(); location.reload(); return null; }
+                        opts.headers = headers(token);
+                        return fetch(url, opts);
+                    });
+                });
+            }
 
             function headers(jwt) {
                 return {
@@ -386,13 +432,9 @@
             }
 
             function loadGuests() {
-                return fetch(SB + '/rest/v1/invitados?select=*&order=nombre', { headers: headers(token) })
+                return api(SB + '/rest/v1/invitados?select=*&order=nombre')
                     .then(function (r) {
-                        if (r.status === 401 || r.status === 403) {
-                            sessionStorage.removeItem('admin_jwt');
-                            location.reload();
-                            return null;
-                        }
+                        if (!r) { return null; }
                         return r.json();
                     })
                     .then(function (data) {
@@ -420,8 +462,7 @@
                     body: JSON.stringify({ email: email, password: pass })
                 }).then(function (r) { return r.json(); }).then(function (data) {
                     if (data.access_token) {
-                        token = data.access_token;
-                        sessionStorage.setItem('admin_jwt', token);
+                        saveSession(data.access_token, data.refresh_token);
                         msg('');
                         showPanel();
                     } else {
@@ -444,8 +485,7 @@
 
             // ---------- PANEL EVENTS ----------
             document.getElementById('logout-btn').addEventListener('click', function () {
-                sessionStorage.removeItem('admin_jwt');
-                token = null;
+                clearSession();
                 location.reload();
             });
 
@@ -490,12 +530,12 @@
                 var nombre = document.getElementById('new-name').value.trim();
                 var pases = parseInt(document.getElementById('new-pases').value, 10);
                 if (!nombre) { msg('Escribe el nombre'); return; }
-                fetch(SB + '/rest/v1/invitados', {
+                api(SB + '/rest/v1/invitados', {
                     method: 'POST',
-                    headers: headers(token),
                     body: JSON.stringify({ nombre: nombre, pases: pases, token: genToken() })
-                }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+                }).then(function (r) { if (!r) { return null; } return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
                 .then(function (res) {
+                    if (res === null) { return; }
                     if (!res.ok) { msg('Error al agregar: ' + apiError(res.data, 'falló')); return; }
                     addModal.classList.add('hidden');
                     msg('');
@@ -546,12 +586,12 @@
                     estado: estado,
                     asistentes: estado === 'no' ? 0 : Math.min(asistentes, parseInt(document.getElementById('m-pases').value, 10))
                 };
-                fetch(SB + '/rest/v1/invitados?id=eq.' + currentId, {
+                api(SB + '/rest/v1/invitados?id=eq.' + currentId, {
                     method: 'PATCH',
-                    headers: headers(token),
                     body: JSON.stringify(body)
-                }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+                }).then(function (r) { if (!r) { return null; } return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
                 .then(function (res) {
+                    if (res === null) { return; }
                     if (!res.ok) { msg('Error al guardar: ' + apiError(res.data, 'falló')); return; }
                     loadGuests(); closeModal();
                 });
@@ -561,10 +601,10 @@
                 var g = findGuest(currentId);
                 if (!g) { return; }
                 if (!confirm('¿Eliminar a "' + g.nombre + '"? Esta acción no se puede deshacer.')) { return; }
-                fetch(SB + '/rest/v1/invitados?id=eq.' + currentId, {
-                    method: 'DELETE',
-                    headers: headers(token)
+                api(SB + '/rest/v1/invitados?id=eq.' + currentId, {
+                    method: 'DELETE'
                 }).then(function (r) {
+                    if (!r) { return; }
                     if (!r.ok) { return r.json().then(function (d) { msg('Error al eliminar: ' + apiError(d, 'falló')); }); }
                     loadGuests(); closeModal();
                 });
@@ -572,9 +612,9 @@
 
             // ---------- INIT ----------
             if (token) {
-                fetch(SB + '/auth/v1/user', { headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token } })
-                    .then(function (r) { return r.json(); })
-                    .then(function (u) { if (u.id) { showPanel(); } });
+                api(SB + '/auth/v1/user')
+                    .then(function (r) { return r ? r.json() : null; })
+                    .then(function (u) { if (u && u.id) { showPanel(); } });
             }
         })();
     </script>
